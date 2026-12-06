@@ -8,12 +8,6 @@
   },
   "diplomat_tail": [
     {
-      "ts": "2026-12-05T14:25:57Z",
-      "carried_broadcast_id": "90303f0c69f6",
-      "gate_result": "EMIT",
-      "t0_emit": null
-    },
-    {
       "ts": "2026-12-05T19:26:01Z",
       "carried_broadcast_id": "c50e5327d582",
       "gate_result": "EMIT",
@@ -22,6 +16,12 @@
     {
       "ts": "2026-12-06T00:45:34Z",
       "carried_broadcast_id": "382d9ee127c4",
+      "gate_result": "EMIT",
+      "t0_emit": null
+    },
+    {
+      "ts": "2026-12-06T05:26:12Z",
+      "carried_broadcast_id": "d77051e519b6",
       "gate_result": "EMIT",
       "t0_emit": null
     }
@@ -53,8 +53,8 @@
       "actor": "XOF-ops"
     }
   ],
-  "content_sha16": "042e242d7d94f795",
-  "updated_at": "2026-12-06T01:04:55Z",
+  "content_sha16": "283758c06e7a957c",
+  "updated_at": "2026-12-06T05:42:40Z",
   "spaces": [
     {
       "url": "https://z65nik-elpida-governance-layer.hf.space/",
