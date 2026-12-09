@@ -1,20 +1,20 @@
-## chamber weather — observed 2026-12-09T10:31:10Z
+## chamber weather — observed 2026-12-09T14:31:20Z
 
-> **STALE** — the brain's outward feeds have not refreshed recently. `state.json` captured `10` min ago; `broadcasts.jsonl` last entry `145` min ago. Threshold for "fresh" is 10 min (publish cron normally fires every ~5 min). Data below is the **last-known** state, not the current one. Treat the silence itself as constitutional information.
+> **STALE** — the brain's outward feeds have not refreshed recently. `state.json` captured `6` min ago; `broadcasts.jsonl` last entry `149` min ago. Threshold for "fresh" is 10 min (publish cron normally fires every ~5 min). Data below is the **last-known** state, not the current one. Treat the silence itself as constitutional information.
 
-Brain state captured at `2026-12-09T10:20:36+00:00` from the public S3 bridge.
+Brain state captured at `2026-12-09T14:25:14+00:00` from the public S3 bridge.
 
-**BODY** — cycle `7284` · rhythm `SYNTHESIS` · pathology `WARNING` · coherence `0.9572` · dominant `A3` · shadow_winner `A16` · watch `Forge`. Contradictions: `21996`. Convergence: `58.3%`, next in `60` cycles.
+**BODY** — cycle `7393` · rhythm `CONTEMPLATION` · pathology `WARNING` · coherence `1.0` · dominant `A0` · shadow_winner `A14` · watch `World`. Contradictions: `22095`. Convergence: `34.0%`, next in `95` cycles.
 
-**MIND** — cycle `52` · rhythm `ACTION` · mood `breaking` · dominant `A9`.
+**MIND** — cycle `52` · rhythm `SYNTHESIS` · mood `dwelling` · dominant `A0`.
 
 **HEAD** — state `?` · orchestration cycles `?`.
 
-**Latest D15** (`a82f6f443b93`, `2026-12-09T08:05:48.567264+00:00`) — axioms in tension `A0` · verdict `PROCEED` · approval `0.75`. Total broadcasts: `1301` (jsonl lines: `1301`).
+**Latest D15** (`e5aefbdf083b`, `2026-12-09T12:02:00.610153+00:00`) — axioms in tension `A4` · verdict `PROCEED` · approval `0.15`. Total broadcasts: `1302` (jsonl lines: `1302`).
 
-> At cycle 7221, the parliament voted ten-to-zero to approve — yet CRITIAS and TECHNE both scored only two, the floor of the scale, while HERMES barely cleared three and a half. The system agrees no axiom was violated, but the nodes that go…
+> At cycle 7329, MIND dwelling in wall_teaching analysis and a parliament where Justice, Communication, Critique, and Timing all abstained — leaving only two nodes to confirm Harm Prevention carries no axiom violation — converged without …
 
-**Recent themes** (most recent first): A0 ← A0 ← A6 ← A0 ← A3
+**Recent themes** (most recent first): A4 ← A0 ← A0 ← A6 ← A0
 
 ---
 *Source: `https://elpida-external-interfaces.s3.eu-north-1.amazonaws.com/live/state.json` + `https://elpida-external-interfaces.s3.eu-north-1.amazonaws.com/d15/broadcasts.jsonl`. Public WORLD bucket, no auth. Re-run `tools/weather.sh` to refresh.*
