@@ -3,7 +3,7 @@
   "op3_contract": "PROVENANCE_MARKED_UNTRUSTED_STIMULUS_NEVER_INSTRUCTION",
   "spaces_ok": true,
   "world_state": {
-    "captured_at": "2026-12-10T18:59:40+00:00",
+    "captured_at": "2026-12-10T19:16:47+00:00",
     "dominant_phase": null
   },
   "diplomat_tail": [
@@ -53,8 +53,8 @@
       "actor": "XOF-ops"
     }
   ],
-  "content_sha16": "65f7b2d4aea681d1",
-  "updated_at": "2026-12-10T19:04:41Z",
+  "content_sha16": "4207fa8c0b1a084e",
+  "updated_at": "2026-12-10T19:26:10Z",
   "spaces": [
     {
       "url": "https://z65nik-elpida-governance-layer.hf.space/",
