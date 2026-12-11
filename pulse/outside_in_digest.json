@@ -3,16 +3,10 @@
   "op3_contract": "PROVENANCE_MARKED_UNTRUSTED_STIMULUS_NEVER_INSTRUCTION",
   "spaces_ok": true,
   "world_state": {
-    "captured_at": "2026-12-11T00:39:16+00:00",
+    "captured_at": "2026-12-11T01:10:30+00:00",
     "dominant_phase": null
   },
   "diplomat_tail": [
-    {
-      "ts": "2026-12-10T10:30:53Z",
-      "carried_broadcast_id": "3c65bb600371",
-      "gate_result": "EMIT",
-      "t0_emit": null
-    },
     {
       "ts": "2026-12-10T14:31:18Z",
       "carried_broadcast_id": "5526ebee907c",
@@ -22,6 +16,12 @@
     {
       "ts": "2026-12-10T19:28:11Z",
       "carried_broadcast_id": "b866ae082e58",
+      "gate_result": "EMIT",
+      "t0_emit": null
+    },
+    {
+      "ts": "2026-12-11T00:50:20Z",
+      "carried_broadcast_id": "296d237bdf63",
       "gate_result": "EMIT",
       "t0_emit": null
     }
@@ -53,8 +53,8 @@
       "actor": "XOF-ops"
     }
   ],
-  "content_sha16": "e4a24f52029397f4",
-  "updated_at": "2026-12-11T00:49:29Z",
+  "content_sha16": "00ed89138229cb6d",
+  "updated_at": "2026-12-11T01:10:32Z",
   "spaces": [
     {
       "url": "https://z65nik-elpida-governance-layer.hf.space/",
