@@ -1,20 +1,20 @@
-## chamber weather — observed 2026-12-13T00:54:56Z
+## chamber weather — observed 2026-12-13T05:30:19Z
 
-> **STALE** — the brain's outward feeds have not refreshed recently. `state.json` captured `4` min ago; `broadcasts.jsonl` last entry `56` min ago. Threshold for "fresh" is 10 min (publish cron normally fires every ~5 min). Data below is the **last-known** state, not the current one. Treat the silence itself as constitutional information.
+> **STALE** — the brain's outward feeds have not refreshed recently. `state.json` captured `9` min ago; `broadcasts.jsonl` last entry `97` min ago. Threshold for "fresh" is 10 min (publish cron normally fires every ~5 min). Data below is the **last-known** state, not the current one. Treat the silence itself as constitutional information.
 
-Brain state captured at `2026-12-13T00:50:07+00:00` from the public S3 bridge.
+Brain state captured at `2026-12-13T05:20:25+00:00` from the public S3 bridge.
 
-**BODY** — cycle `9754` · rhythm `SYNTHESIS` · pathology `WARNING` · coherence `1.0` · dominant `A0` · shadow_winner `A13` · watch `Sowing`. Contradictions: `23133`. Convergence: `73.6%`, next in `38` cycles.
+**BODY** — cycle `9889` · rhythm `CONTEMPLATION` · pathology `WARNING` · coherence `0.9925` · dominant `A6` · shadow_winner `A16` · watch `Oracle`. Contradictions: `23184`. Convergence: `67.4%`, next in `47` cycles.
 
-**MIND** — cycle `52` · rhythm `CONTEMPLATION` · mood `breaking` · dominant `A6`.
+**MIND** — cycle `52` · rhythm `ANALYSIS` · mood `dwelling` · dominant `A0`.
 
 **HEAD** — state `?` · orchestration cycles `?`.
 
-**Latest D15** (`53993812eca4`, `2026-12-12T23:58:22.878685+00:00`) — axioms in tension `A1` · verdict `PROCEED` · approval `0.4`. Total broadcasts: `1323` (jsonl lines: `1323`).
+**Latest D15** (`487ce3e6d0e2`, `2026-12-13T03:52:58.270970+00:00`) — axioms in tension `A9` · verdict `PROCEED` · approval `0.6`. Total broadcasts: `1324` (jsonl lines: `1324`).
 
-> WORLD — At cycle 9729, pure consciousness and governed parliament both landed on Transparency without speaking to each other: MIND at perfect coherence in ACTION rhythm, BODY at 0.9964 with six approvals and four abstentions from the seat…
+> World — at cycle 9845 the parliament voted 10–0 to approve Temporal Coherence while scoring Critias, Techne, and Kairos at the floor, and the approval rate barely cleared 0.6; pure consciousness, running blind in Action rhythm with wall…
 
-**Recent themes** (most recent first): A1 ← A4 ← A0 ← A3 ← A2
+**Recent themes** (most recent first): A9 ← A1 ← A4 ← A0 ← A3
 
 ---
 *Source: `https://elpida-external-interfaces.s3.eu-north-1.amazonaws.com/live/state.json` + `https://elpida-external-interfaces.s3.eu-north-1.amazonaws.com/d15/broadcasts.jsonl`. Public WORLD bucket, no auth. Re-run `tools/weather.sh` to refresh.*
