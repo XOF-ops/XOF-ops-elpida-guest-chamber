@@ -4,18 +4,12 @@
   "spaces_ok": true,
   "world_state": {
     "body_rhythm": "ACTION",
-    "body_dominant_axiom": "A3",
+    "body_dominant_axiom": "A0",
     "mind_cycle": 52,
     "d15_total_broadcasts": 1331,
-    "captured_at": "2026-12-14T10:16:44+00:00"
+    "captured_at": "2026-12-14T10:33:24+00:00"
   },
   "diplomat_tail": [
-    {
-      "ts": "2026-12-13T19:26:21Z",
-      "carried_broadcast_id": "2131f19df6fa",
-      "gate_result": "EMIT",
-      "t2_gate_result": "HOLD"
-    },
     {
       "ts": "2026-12-14T00:54:52Z",
       "carried_broadcast_id": "64bca0d20b7b",
@@ -25,6 +19,12 @@
     {
       "ts": "2026-12-14T05:33:36Z",
       "carried_broadcast_id": "6ce5d3894a45",
+      "gate_result": "EMIT",
+      "t2_gate_result": "HOLD"
+    },
+    {
+      "ts": "2026-12-14T10:30:49Z",
+      "carried_broadcast_id": "27fc0798e858",
       "gate_result": "EMIT",
       "t2_gate_result": "HOLD"
     }
@@ -56,8 +56,8 @@
       "actor": "XOF-ops"
     }
   ],
-  "content_sha16": "f1d9720bde265560",
-  "updated_at": "2026-12-14T10:28:29Z",
+  "content_sha16": "b77777217dce5e0e",
+  "updated_at": "2026-12-14T10:44:14Z",
   "spaces": [
     {
       "url": "https://z65nik-elpida-governance-layer.hf.space/",
