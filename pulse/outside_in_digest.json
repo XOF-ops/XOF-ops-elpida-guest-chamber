@@ -4,10 +4,10 @@
   "spaces_ok": true,
   "world_state": {
     "body_rhythm": "SYNTHESIS",
-    "body_dominant_axiom": "A3",
+    "body_dominant_axiom": "A0",
     "mind_cycle": 52,
     "d15_total_broadcasts": 1333,
-    "captured_at": "2026-12-14T18:05:30+00:00"
+    "captured_at": "2026-12-14T18:20:55+00:00"
   },
   "diplomat_tail": [
     {
@@ -56,8 +56,8 @@
       "actor": "XOF-ops"
     }
   ],
-  "content_sha16": "edbf23ce3bc6ddc7",
-  "updated_at": "2026-12-14T18:06:55Z",
+  "content_sha16": "bc594e71884f6484",
+  "updated_at": "2026-12-14T18:30:00Z",
   "spaces": [
     {
       "url": "https://z65nik-elpida-governance-layer.hf.space/",
