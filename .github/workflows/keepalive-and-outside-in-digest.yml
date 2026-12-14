@@ -70,12 +70,18 @@ jobs:
 
           w_code, w_raw = fetch(WORLD_STATE)
           world_summary = None
+          world_captured_at = None
           if w_code == 200:
               try:
                   wd = json.loads(w_raw.decode("utf-8", errors="replace"))
+                  world_captured_at = wd.get("captured_at")
+                  body = wd.get("body") if isinstance(wd.get("body"), dict) else {}
+                  mind = wd.get("mind") if isinstance(wd.get("mind"), dict) else {}
                   world_summary = {
-                      "captured_at": wd.get("captured_at"),
-                      "dominant_phase": wd.get("dominant_phase"),
+                      "body_rhythm": body.get("rhythm"),
+                      "body_dominant_axiom": body.get("dominant_axiom"),
+                      "mind_cycle": mind.get("cycle"),
+                      "d15_total_broadcasts": wd.get("d15_total_broadcasts"),
                   }
               except Exception:
                   world_summary = {"parse_error": True}
@@ -89,7 +95,7 @@ jobs:
                       obj = json.loads(ln)
                       heartbeat_tail.append({
                           "ts": obj.get("ts") or obj.get("timestamp"),
-                          "event": str(obj.get("event") or obj.get("type") or "")[:60],
+                          "event_type": str(obj.get("event_type") or obj.get("event") or obj.get("type") or "")[:60],
                           "actor": str(obj.get("actor") or obj.get("handle") or "")[:60],
                       })
                   except Exception:
@@ -106,7 +112,7 @@ jobs:
                           "ts": obj.get("ts") or obj.get("emitted_at") or obj.get("timestamp"),
                           "carried_broadcast_id": obj.get("carried_broadcast_id"),
                           "gate_result": consent.get("gate_result") or obj.get("gate_result"),
-                          "t0_emit": consent.get("t0_emit") if "t0_emit" in consent else obj.get("t0_emit"),
+                          "t2_gate_result": consent.get("t2_gate_result") or obj.get("t2_gate_result"),
                       })
                   except Exception:
                       continue
@@ -134,6 +140,8 @@ jobs:
           changed = prev_hash != digest_hash
           if changed:
               full_doc = dict(normalized)
+              if isinstance(full_doc.get("world_state"), dict) and world_captured_at:
+                  full_doc["world_state"] = dict(full_doc["world_state"], captured_at=world_captured_at)
               full_doc["content_sha16"] = digest_hash
               full_doc["updated_at"] = dt.datetime.now(dt.timezone.utc).replace(microsecond=0).isoformat().replace("+00:00", "Z")
               full_doc["spaces"] = space_results

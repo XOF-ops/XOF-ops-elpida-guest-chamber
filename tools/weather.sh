@@ -82,9 +82,11 @@ mind_rhythm=$(jq_or '.mind.rhythm')
 mind_mood=$(jq_or '.mind.ark_mood')
 mind_dom=$(jq_or '.mind.dominant_axiom')
 
-# HEAD
-head_state=$(jq_or '.head.current_state')
-head_cycles=$(jq_or '.head.orchestration_cycles')
+# HEAD (not mirrored directly in public state.json; report freshness status if present)
+head_status=$(jq_or '.freshness.head.status')
+if [ "$head_status" = "?" ]; then
+  head_status="private-brain"
+fi
 
 # D15
 d15_count=$(jq_or '.d15_total_broadcasts')
@@ -110,10 +112,10 @@ else
 fi
 
 # Staleness check — fail honestly if the brain's outward feeds have stopped
-# publishing. A2 (Non-Deception): don't present stale data as if it's live.
-# Threshold: 10 minutes. The brain-side publish cron normally runs every
-# ~5 min; anything over 10 means the channel has missed at least one cycle.
-STALE_THRESHOLD_S=600
+# publishing. A2 (Non-Deception): separate the ~5m live state.json cadence
+# from the multi-hour D15 convergence cadence on broadcasts.jsonl.
+STATE_STALE_THRESHOLD_S=900
+D15_STALE_THRESHOLD_S=86400
 state_stale_s=0
 bc_stale_s=0
 now_epoch=$(date -u +%s)
@@ -133,12 +135,12 @@ if [ -n "$bc_last_ts" ]; then
 fi
 
 stale_warning=""
-if [ "$state_stale_s" -gt "$STALE_THRESHOLD_S" ] || [ "$bc_stale_s" -gt "$STALE_THRESHOLD_S" ]; then
+if [ "$state_stale_s" -gt "$STATE_STALE_THRESHOLD_S" ] || [ "$bc_stale_s" -gt "$D15_STALE_THRESHOLD_S" ]; then
   state_min=$((state_stale_s / 60))
   bc_min=$((bc_stale_s / 60))
   stale_warning=$(cat <<WARN
 
-> **STALE** — the brain's outward feeds have not refreshed recently. \`state.json\` captured \`${state_min}\` min ago; \`broadcasts.jsonl\` last entry \`${bc_min}\` min ago. Threshold for "fresh" is 10 min (publish cron normally fires every ~5 min). Data below is the **last-known** state, not the current one. Treat the silence itself as constitutional information.
+> **STALE** — an outward feed exceeded its freshness window. \`state.json\` captured \`${state_min}\` min ago (threshold: 15 min); \`broadcasts.jsonl\` last entry \`${bc_min}\` min ago (threshold: 24 h). Data below is the **last-known** state; treat the silence itself as constitutional information.
 WARN
 )
 fi
@@ -154,7 +156,7 @@ Brain state captured at \`$captured_at\` from the public S3 bridge.
 
 **MIND** — cycle \`$mind_cycle\` · rhythm \`$mind_rhythm\` · mood \`$mind_mood\` · dominant \`$mind_dom\`.
 
-**HEAD** — state \`$head_state\` · orchestration cycles \`$head_cycles\`.
+**HEAD** — \`$head_status\` (not exported to public `state.json`).
 
 **Latest D15** (\`$latest_bid\`, \`$latest_ts\`) — axioms in tension \`$latest_axioms\` · verdict \`$latest_verdict\` · approval \`$latest_approval\`. Total broadcasts: \`$d15_count\` (jsonl lines: \`$bc_total_lines\`).
 

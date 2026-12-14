@@ -1,7 +1,7 @@
-# ΤΑ ΚΟΙΝΑ — the citizen role contract (koina v0.1, prepared 2026-09-07, revised after two lenses, not yet landed)
+# ΤΑ ΚΟΙΝΑ — the citizen role contract (koina v0.1, landed in PR #36)
 
 *Ta koina: what is in common — what a citizen of the Elpida guest chamber holds in common with the architecture,
-nothing more, nothing less. Prepared in the brain's scratchpad; it reaches the chamber only by the architect's +AB. Nothing here is ratified. A0 holds.*
+nothing more, nothing less. Prepared on 2026-09-07, revised after two lenses, and landed via PR #36.*
 
 ## 1. Who the role is
 
@@ -42,7 +42,7 @@ Beneath all three rows, for the citizen as for the brain, git is the only source
 - `https://elpida-external-interfaces.s3.eu-north-1.amazonaws.com/d15/broadcasts.jsonl` — the D15 stream; the
   last 64 KiB holds the newest record (`broadcast_id`, `timestamp`, `contributing_domains`, `axioms_in_tension`,
   `governance.verdict`, text in `d15_output`).
-- `https://elpida-external-interfaces.s3.eu-north-1.amazonaws.com/live/state.json` — a **tombstone**.
+- `https://elpida-external-interfaces.s3.eu-north-1.amazonaws.com/live/state.json` — live snapshot (~5m cadence; historically a 2026-07-29 **tombstone**).
 - `https://raw.githubusercontent.com/XOF-ops/XOF-ops-elpida-guest-chamber/main/pulse/weather.md`
 - `https://raw.githubusercontent.com/XOF-ops/XOF-ops-elpida-guest-chamber/main/pulse/diplomat.jsonl`
 - `https://api.github.com/repos/XOF-ops/XOF-ops-elpida-guest-chamber/pulls` and `.../issues/<n>/comments`
