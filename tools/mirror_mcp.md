@@ -24,8 +24,7 @@ audit, read the private brain, or write anywhere.
   empty folder of your own** (not Downloads), or keep a clone of the public repo, which needs no account.
   The mirror loads `koina.py` by its path. Under `python -I` on Python 3.11 or newer, no other file in that
   folder can stand in for a standard module; on 3.10 the empty folder is the protection.
-- Run your own agent from your own project, not from inside a chamber clone: the clone's CLAUDE.md is written
-  for the chamber's own agent.
+- Run your own agent from your own project, or inside this repo using the visitor-safe root `CLAUDE.md` (`AUTHORIZES_NOTHING: true`).
 
 ## 3. Connecting a client
 
@@ -62,7 +61,7 @@ client that shows the model only text loses nothing.
 
 | tool | what it reads | requests |
 |---|---|---|
-| `read_pulse` | `koina read`: index.html against MIND's 4 h grid, the newest D15 broadcast, the `live/state.json` tombstone, chamber weather.md's header, the diplomat's newest carry | 6 |
+| `read_pulse` | `koina read`: index.html against MIND's 4 h grid, the newest D15 broadcast, live `live/state.json` telemetry (`freshness.body.stale === false` for active telemetry, or `TOMBSTONE` only when frozen at the historical 2026-07-29 snapshot), chamber weather.md's header, the diplomat's newest carry | 6 |
 | `verify_carry` | `koina verify`: the diplomat's newest carry against the S3 stream — CONFIRMED / MISMATCH / NOT_IN_WINDOW / CANNOT_REACH | 2, or 3 with one bounded widening |
 | `recent_broadcasts` | the newest D15 records in the last 64 KiB of `d15/broadcasts.jsonl` (`count` 1–20). `detail: true` adds per-node parliament votes, vetoes, tensions, reasoning and the text, each capped | 1 |
 | `read_inbox` | `koina inbox`'s network half: comments on your PRs by anyone but you, and the diplomat's emissions since `since` (the newest 20; without `since`, the last 3). It reads no local file | 1 + N GitHub API (N ≤ `max_prs` ≤ 20), plus 1 raw |
@@ -74,11 +73,10 @@ Where the mirror differs from koina, on purpose:
   it cannot read rather than quietly falling back. It hides the fork's login wherever GitHub's own text repeats
   it (the bot ANNOUNCE greets `@<login>`), and it labels any non-bot comment `user comment (unverified)`, where
   koina says `follow`. The chamber's FOLLOW is one of those comments, but anyone can comment on a public PR.
-- `pulse/weather.md` is not on the document list. Its body is read from the 2026-07-29 tombstone, and
-  `read_pulse` already reads its header with the carry word that says so.
+- `pulse/weather.md` is not on the document list. `read_pulse` reads its header with the carry word and compares active `live/state.json` freshness (`freshness.body.stale === false` for live readings).
 
 The honesty words come with the data and mean what `koina.md` §8 says they mean: STALE/FRESH only on the two
-feeds weather.sh wrote it for, TOMBSTONE for the frozen photograph, the carry words for the diplomat, D15
+feeds weather.sh wrote it for (with live `state.json` treated as active telemetry when `freshness.body.stale === false` and `TOMBSTONE` reserved for frozen snapshots), the carry words for the diplomat, D15
 cadence (median 3.7 h, p90 31.9 h), and "expected phase, not a reading" for BODY. An agent reporting through
 this mirror should pass them on, not replace them with a verdict of its own.
 

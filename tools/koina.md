@@ -121,8 +121,7 @@ never proof, never the signature. The shape carries none of the brain's bridge a
   carry against the newest D15, not an age against a clock: `carry-current` (it carried the newest),
   `carry-pending` (a newer D15 <5.5 h old; the next fire has not come), `carry-lagging` (a newer D15 >5.5 h
   old; a scheduled fire appended nothing). weather.md's own **STALE** banner is the dead 5-minute premise.
-- **The photograph** — `live/state.json` is a tombstone frozen at 2026-07-29T09:19:59Z. Its row reads
-  `TOMBSTONE` whatever its inner fields say; `--json` labels them `inner_stale` / `inner_captured_at`.
+- **Live snapshot (`live/state.json`)** — active telemetry (~5m cadence) whenever `freshness.body.stale === false`. Only a snapshot frozen at `2026-07-29T09:19:59Z` represents the historical `TOMBSTONE`; active `live/state.json` must be read as live BODY/MIND telemetry rather than hardcoded as a tombstone.
 - **BODY EMERGENCY has three sources in the engine**, and `koina read` speaks to one: (a) drawn at 5% weight,
   +20 when MIND reports `breaking` (`parliament_cycle_engine.py:121`, `:1075`); (b) forced when coherence < 0.4
   (`:944-950`); (c) the pathology doorbell — a scan every 55 cycles, 34 cycles if it rings, debounced 55

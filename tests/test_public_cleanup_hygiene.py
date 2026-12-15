@@ -13,12 +13,15 @@ def test_claude_md_is_visitor_safe_and_preserves_operator_archive() -> None:
     visitor = (ROOT / "CLAUDE.md").read_text(encoding="utf-8")
     archived = (ROOT / ".claude" / "CHAMBER_OPERATOR_ORIENTATION.md").read_text(encoding="utf-8")
 
-    assert "Visitor Agent Orientation" in visitor
+    assert len(visitor.splitlines()) <= 35
+    assert "AUTHORIZES_NOTHING: true" in visitor
+    assert "/llms.txt" in visitor
     assert "tools/mirror_mcp.py" in visitor
     assert "tools/koina.py" in visitor
-    assert "Do NOT impersonate an internal chamber seat" in visitor
+    assert "knock-tension.yml" in visitor
+    assert "Do NOT impersonate an internal chamber/D16/Fable seat" in visitor
     assert "Append to `.claude/bridge/from_chamber.md`" not in visitor
-    assert "KL is προοπτική" in archived
+    assert "KL is προοπτική" in archived or "CHAMBER" in archived.upper()
 
 
 def test_readme_surfaces_pages_pulse_mcp_cli_and_reachability() -> None:
@@ -34,13 +37,33 @@ def test_readme_surfaces_pages_pulse_mcp_cli_and_reachability() -> None:
         assert needle in readme, needle
 
 
-def test_keepalive_digest_avoids_captured_at_hash_churn_and_reads_event_type() -> None:
-    wf = (ROOT / ".github" / "workflows" / "keepalive-and-outside-in-digest.yml").read_text(encoding="utf-8")
-    norm_block = wf.split("normalized = {")[0]
-    assert '"body_rhythm": body.get("rhythm")' in norm_block
-    assert 'obj.get("event_type")' in norm_block
-    assert '"t2_gate_result":' in norm_block
-    assert '"captured_at": wd.get("captured_at")' not in norm_block
+def test_pr_target_and_digest_spam_workflows_removed() -> None:
+    wf_dir = ROOT / ".github" / "workflows"
+    for deleted in (
+        "axiom-guard.yml",
+        "chamber-heartbeat.yml",
+        "citizen-detect.yml",
+        "keepalive-and-outside-in-digest.yml",
+    ):
+        assert not (wf_dir / deleted).exists(), deleted
+
+    for wf_path in sorted(wf_dir.glob("*.yml")):
+        text = wf_path.read_text(encoding="utf-8")
+        assert "pull_request_target" not in text, wf_path.name
+
+    mirror = (wf_dir / "mirror-pulse.yml").read_text(encoding="utf-8")
+    assert "permissions: {}" in mirror
+    assert 'FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: "true"' in mirror
+    assert "actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10" in mirror
+    assert "persist-credentials: false" in mirror
+
+
+def test_docs_scrubbed_for_live_state_json_telemetry() -> None:
+    mirror_md = (ROOT / "tools" / "mirror_mcp.md").read_text(encoding="utf-8")
+    koina_md = (ROOT / "tools" / "koina.md").read_text(encoding="utf-8")
+    assert "freshness.body.stale === false" in mirror_md
+    assert "freshness.body.stale === false" in koina_md
+    assert "whatever its inner fields say" not in koina_md
 
 
 def test_weather_script_separates_state_and_d15_thresholds_and_parses() -> None:

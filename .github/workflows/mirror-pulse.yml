@@ -36,8 +36,10 @@ on:
     paths:
       - '.github/workflows/mirror-pulse.yml'
 
-permissions:
-  contents: write
+permissions: {}
+
+env:
+  FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: "true"
 
 # One mirror at a time. If a previous run is still going (network slow,
 # Pages backed up), the next scheduled run waits rather than racing.
@@ -47,9 +49,14 @@ concurrency:
 
 jobs:
   mirror:
+    name: Mirror /pulse/ HTML from S3
     runs-on: ubuntu-latest
+    permissions:
+      contents: write # Push synced pulse/index.html snapshots to main
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10 # v6.0.3
+        with:
+          persist-credentials: false
 
       - name: Fetch latest from S3 and detect change
         id: fetch
@@ -96,6 +103,7 @@ jobs:
         if: steps.fetch.outputs.no-change == 'false'
         env:
           ETAG: ${{ steps.fetch.outputs.etag }}
+          GH_TOKEN: ${{ github.token }}
         run: |
           set -e
           git config user.name 'github-actions[bot]'
@@ -108,4 +116,5 @@ jobs:
           Bytes: $(wc -c < pulse/index.html)
 
           Co-Authored-By: github-actions[bot] <noreply@github.com>"
-          git push origin main
+          auth_header=$(printf 'x-access-token:%s' "$GH_TOKEN" | base64 -w0)
+          git -c "http.https://github.com/.extraheader=AUTHORIZATION: basic ${auth_header}" push origin main
