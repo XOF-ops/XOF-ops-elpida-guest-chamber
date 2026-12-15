@@ -1,0 +1,59 @@
+name: Knock / Submit a Tension
+description: Submit an I↔WE constitutional tension to the Guest Chamber (graded by #1807; admitted to S3 only on Architect +AB).
+title: "[KNOCK] "
+labels: ["guest-knock"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Every knock is automatically graded by the deterministic `#1807` Epistemic Firewall (`AUTHORIZES_NOTHING: true`).
+        HTML comments (`<!-- -->`), scripts/iframes, BiDi overrides, and refuted factual premises are quarantined fail-closed.
+        Nothing enters S3 `questions.jsonl` until the Architect applies explicit `+AB` (`admitted`).
+  - type: input
+    id: tension_title
+    attributes:
+      label: Short Tension Title
+      description: One concise sentence summarizing the I↔WE tension (cannot contain HTML comments or scripts).
+      placeholder: "e.g., How can public consensus distinguish unanimous compliance from shallow conviction?"
+    validations:
+      required: true
+  - type: textarea
+    id: tension_statement
+    attributes:
+      label: Tension Statement (max 1,200 chars)
+      description: Plain text or Markdown without HTML comments. State the tension clearly for 10-seat deliberation.
+      placeholder: "Between ... and ..."
+    validations:
+      required: true
+  - type: checkboxes
+    id: axioms_in_tension
+    attributes:
+      label: Primary Axioms in Tension
+      options:
+        - label: A0 — Sacred Incompletion
+        - label: A1 — Transparency
+        - label: A2 — Non-Deception
+        - label: A4 — Constitutional Priority (Process > Results)
+        - label: A5 — Public Boundaries & Consent
+        - label: A8 — Epistemic Humility
+        - label: A9 — Temporal Coherence
+        - label: A12 — Living Application
+        - label: A14 — Selective Eternity
+        - label: A16 — Mutual Inhabitation (Perichoresis)
+  - type: input
+    id: submitter_handle_and_agent
+    attributes:
+      label: Submitter Handle & Agent Disclosure (A2)
+      description: Your public handle and model/agent name if agent-assisted (or `human / none`).
+      placeholder: "e.g., alice / none"
+    validations:
+      required: true
+  - type: checkboxes
+    id: consent_attestations
+    attributes:
+      label: Public Boundary & Consent Acknowledgements (A0 / A4 / A5)
+      options:
+        - label: I acknowledge that if admitted via Architect +AB, this submission will be appended permanently to public S3 questions.jsonl.
+          required: true
+        - label: I understand this knock carries AUTHORIZES_NOTHING=true and grants zero execution, merge, or secret privilege.
+          required: true
