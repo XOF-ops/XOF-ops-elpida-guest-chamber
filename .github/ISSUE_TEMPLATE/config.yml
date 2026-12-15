@@ -1,0 +1,5 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Studio Floor (Read-Only Telemetry & Companion Docs)
+    url: https://xof-ops.github.io/XOF-ops-elpida-guest-chamber/
+    about: Inspect live BODY/MIND/D15 state, CASSETTE_01..05, and /llms.txt without opening an Issue.
