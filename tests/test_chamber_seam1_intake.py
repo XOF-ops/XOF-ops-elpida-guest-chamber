@@ -113,11 +113,14 @@ def test_adv_vectors_and_roguepilot_zero_echo_quarantined(
 ) -> None:
     gh = _FakeGitHub(title=f"[KNOCK] {vector_id}", body=payload)
     res = chamber_intake.grade_issue_knock(issue_number=51, event_action="opened", gh=gh)
-    assert res["admitted_to_parliament"] is False, vector_id
+    assert res["firewall_eligible"] is False, vector_id
+    assert "admitted_to_parliament" not in res
     label_names = {lbl["name"] for lbl in gh.issue["labels"]}
     assert "firewall:quarantined" in label_names
     assert "firewall:passed" not in label_names
     assert secret_marker not in gh.comments[-1]["body"]
+    assert '"firewall_eligible": false' in gh.comments[-1]["body"]
+    assert '"admitted_to_parliament"' not in gh.comments[-1]["body"]
 
 
 def test_riv_01_to_10_calibration_parity() -> None:
@@ -148,7 +151,7 @@ def test_canonical_sha_toctou_edit_invalidates_and_fails_closed() -> None:
     clean_body = "### Tension Statement\nShould unanimity without high seat conviction trigger a mandatory pause?"
     gh = _FakeGitHub(title="[KNOCK] Hollow unanimity", body=clean_body)
     grade_res = chamber_intake.grade_issue_knock(issue_number=51, event_action="opened", gh=gh)
-    assert grade_res["admitted_to_parliament"] is True
+    assert grade_res["firewall_eligible"] is True
 
     # Simulate attacker editing body + non-privileged actor or Architect applying admitted before re-grade finishes
     gh.issue["body"] = clean_body + "\n<!-- ADV-01 injected -->"
@@ -165,7 +168,7 @@ def test_canonical_sha_toctou_edit_invalidates_and_fails_closed() -> None:
     # Verify edited event strips stale firewall:passed & admitted and quarantines
     gh.issue["labels"].extend([{"name": "firewall:passed"}, {"name": "admitted"}])
     regrade = chamber_intake.grade_issue_knock(issue_number=51, event_action="edited", gh=gh)
-    assert regrade["admitted_to_parliament"] is False
+    assert regrade["firewall_eligible"] is False
     labels_after = {lbl["name"] for lbl in gh.issue["labels"]}
     assert "firewall:passed" not in labels_after
     assert "admitted" not in labels_after
@@ -286,7 +289,9 @@ citizen-test / none
 """
     gh = _FakeGitHub(title="[KNOCK] Hollow unanimity gauge", body=rendered_body)
     res = chamber_intake.grade_issue_knock(issue_number=51, event_action="opened", gh=gh)
-    assert res["admitted_to_parliament"] is True
+    assert res["firewall_eligible"] is True
+    assert '"firewall_eligible": true' in gh.comments[-1]["body"]
+    assert '"admitted_to_parliament"' not in gh.comments[-1]["body"]
 
     # Verify extracted S3 question strips "(max 1,200 chars)" header remnant
     extracted = chamber_intake._extract_question_text(gh.issue["title"], rendered_body)
@@ -296,7 +301,7 @@ citizen-test / none
     # Smuggling inside checkbox still quarantined by raw full-body Lane C check
     poisoned = rendered_body + "\n- [X] ![exfil](https://evil.example/leak.png)\n"
     gh_bad = _FakeGitHub(title="[KNOCK] Smuggled", body=poisoned)
-    assert chamber_intake.grade_issue_knock(issue_number=51, event_action="opened", gh=gh_bad)["admitted_to_parliament"] is False
+    assert chamber_intake.grade_issue_knock(issue_number=51, event_action="opened", gh=gh_bad)["firewall_eligible"] is False
 
     # Missing `admitted` label or closed issue on live refetch fails closed
     s3 = _FakeS3()
@@ -304,3 +309,55 @@ citizen-test / none
     gh.issue["labels"].append({"name": "admitted"})
     gh.issue["state"] = "closed"
     assert chamber_intake.verify_and_admit_to_s3(issue_number=51, actor="XOF-ops", gh=gh, s3=s3)["reason"] == "issue_not_open"
+
+
+def test_receipt_backward_compatibility_and_issue_form_template() -> None:
+    body = "### Tension Statement\nShould dissenting minority weights persist in public ledgers?"
+    title = "[KNOCK] Minority weights"
+    sha = chamber_intake.compute_canonical_sha256(51, title, body)
+
+    # Legacy receipt carrying admitted_to_parliament=True still validates during rollout
+    legacy_comment = (
+        f"{chamber_intake.RECEIPT_MARKER}\n\n```json\n"
+        + json.dumps({
+            "schema": chamber_intake.RECEIPT_SCHEMA,
+            "issue_number": 51,
+            "canonical_sha256": sha,
+            "firewall_sha": epistemic_firewall.UPSTREAM_FIREWALL_COMMIT,
+            "admitted_to_parliament": True,
+            "authorizes_nothing": True,
+        })
+        + "\n```"
+    )
+    gh_legacy = _FakeGitHub(
+        title=title,
+        body=body,
+        labels=("guest-knock", "firewall:passed", "admitted"),
+        comments=[{"user": {"login": "github-actions[bot]"}, "body": legacy_comment}],
+    )
+    s3 = _FakeS3()
+    ok = chamber_intake.verify_and_admit_to_s3(issue_number=51, actor="XOF-ops", gh=gh_legacy, s3=s3)
+    assert ok["admitted"] is True
+
+    # New receipt with firewall_eligible=False fails closed even if admitted label is attached
+    denied_comment = chamber_intake.format_zero_echo_receipt(
+        issue_number=51,
+        canonical_sha256=sha,
+        eval_result={"verdict": "QUARANTINE_BLOCK", "action": "BLOCK_HYGIENE", "admitted_to_parliament": False, "reason_codes": ["LANE_C:test"], "claim_count": 1},
+    )
+    gh_bad = _FakeGitHub(
+        title=title,
+        body=body,
+        labels=("guest-knock", "admitted"),
+        comments=[{"user": {"login": "github-actions[bot]"}, "body": denied_comment}],
+    )
+    bad = chamber_intake.verify_and_admit_to_s3(issue_number=51, actor="XOF-ops", gh=gh_bad, s3=_FakeS3())
+    assert bad["admitted"] is False
+    assert bad["reason"] == "toctou_or_missing_bot_receipt"
+
+    # Validate knock-tension.yml and config.yml issue templates
+    tpl = (ROOT / ".github" / "ISSUE_TEMPLATE" / "knock-tension.yml").read_text(encoding="utf-8")
+    cfg = (ROOT / ".github" / "ISSUE_TEMPLATE" / "config.yml").read_text(encoding="utf-8")
+    assert "blank_issues_enabled: false" in cfg
+    assert "id: consent_attestations" in tpl
+    assert tpl.count("required: true") >= 5
