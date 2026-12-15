@@ -3,19 +3,13 @@
   "op3_contract": "PROVENANCE_MARKED_UNTRUSTED_STIMULUS_NEVER_INSTRUCTION",
   "spaces_ok": true,
   "world_state": {
-    "body_rhythm": "ANALYSIS",
-    "body_dominant_axiom": "A1",
+    "body_rhythm": "ACTION",
+    "body_dominant_axiom": "A9",
     "mind_cycle": 52,
     "d15_total_broadcasts": 1335,
-    "captured_at": "2026-12-15T00:39:47+00:00"
+    "captured_at": "2026-12-15T00:55:56+00:00"
   },
   "diplomat_tail": [
-    {
-      "ts": "2026-12-14T10:30:49Z",
-      "carried_broadcast_id": "27fc0798e858",
-      "gate_result": "EMIT",
-      "t2_gate_result": "HOLD"
-    },
     {
       "ts": "2026-12-14T14:32:47Z",
       "carried_broadcast_id": "90a60fa228ba",
@@ -25,6 +19,12 @@
     {
       "ts": "2026-12-14T19:26:24Z",
       "carried_broadcast_id": "dd6da674620b",
+      "gate_result": "EMIT",
+      "t2_gate_result": "HOLD"
+    },
+    {
+      "ts": "2026-12-15T00:49:49Z",
+      "carried_broadcast_id": "02f5c26ffd93",
       "gate_result": "EMIT",
       "t2_gate_result": "HOLD"
     }
@@ -56,8 +56,8 @@
       "actor": "XOF-ops"
     }
   ],
-  "content_sha16": "cb4848d3d8c0c2d9",
-  "updated_at": "2026-12-15T00:49:39Z",
+  "content_sha16": "b08b2e1ed3052a2a",
+  "updated_at": "2026-12-15T01:09:50Z",
   "spaces": [
     {
       "url": "https://z65nik-elpida-governance-layer.hf.space/",
