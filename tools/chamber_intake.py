@@ -180,6 +180,7 @@ def format_zero_echo_receipt(
     eval_result: Dict[str, Any],
 ) -> str:
     """Format a Zero-Echo receipt comment containing rule IDs + SHA hashes only (never user text)."""
+    firewall_eligible = bool(eval_result["admitted_to_parliament"])
     receipt = {
         "schema": RECEIPT_SCHEMA,
         "issue_number": int(issue_number),
@@ -187,14 +188,14 @@ def format_zero_echo_receipt(
         "firewall_sha": UPSTREAM_FIREWALL_COMMIT,
         "verdict": eval_result["verdict"],
         "action": eval_result["action"],
-        "admitted_to_parliament": bool(eval_result["admitted_to_parliament"]),
+        "firewall_eligible": firewall_eligible,
         "reason_codes": list(eval_result["reason_codes"]),
         "claim_count": int(eval_result.get("claim_count", 0)),
         "authorizes_nothing": True,
     }
     status_line = (
-        "PASS (#1807 Firewall) — awaiting Architect `+AB` (`admitted` label) before S3 enqueue."
-        if receipt["admitted_to_parliament"]
+        "PASS (#1807 Firewall) — firewall_eligible=true; awaiting Architect `+AB` (`admitted` label) before S3 enqueue."
+        if firewall_eligible
         else "QUARANTINE_BLOCK (#1807 Firewall) — fail-closed; edit Issue and resolve flagged rule codes to re-grade."
     )
     return (
@@ -269,7 +270,7 @@ def grade_issue_knock(
         "issue_number": int(issue_number),
         "canonical_sha256": canonical_sha,
         "firewall_sha": UPSTREAM_FIREWALL_COMMIT,
-        "admitted_to_parliament": eval_result["admitted_to_parliament"],
+        "firewall_eligible": bool(eval_result["admitted_to_parliament"]),
         "reason_codes": eval_result["reason_codes"],
     }
 
@@ -351,10 +352,15 @@ def verify_and_admit_to_s3(
 
     # (c) Newest trusted github-actions[bot] receipt canonical_sha256 & firewall_sha verification
     receipt = parse_newest_trusted_receipt(comments)
+    receipt_eligible = (
+        receipt.get("firewall_eligible")
+        if receipt is not None and "firewall_eligible" in receipt
+        else (receipt.get("admitted_to_parliament") if receipt is not None else None)
+    )
     if (
         receipt is None
         or receipt.get("authorizes_nothing") is not True
-        or receipt.get("admitted_to_parliament") is not True
+        or receipt_eligible is not True
         or receipt.get("firewall_sha") != UPSTREAM_FIREWALL_COMMIT
         or receipt.get("canonical_sha256") != canonical_sha
     ):

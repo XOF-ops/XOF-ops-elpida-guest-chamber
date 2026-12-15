@@ -37,17 +37,19 @@ _SANITIZE_RE = re.compile(
 )
 
 SEAT_PRIMARY_AXIOMS: Dict[str, str] = {
-    "MNEMOSYNE": "A14",
+    "MNEMOSYNE": "A0",
     "HERMES": "A1",
     "LOGOS": "A2",
-    "CRITIAS": "A8",
+    "CRITIAS": "A3",
     "TECHNE": "A4",
-    "KAIROS": "A12",
-    "THEMIS": "A5",
-    "PROMETHEUS": "A3",
+    "KAIROS": "A5",
+    "THEMIS": "A6",
+    "PROMETHEUS": "A8",
     "IANUS": "A9",
     "CHAOS": "A10",
 }
+
+_NON_VOTING_SHADOW_AXIOMS = frozenset({"A7", "A11", "A12", "A13", "A14", "A16"})
 
 VOICES: List[Dict[str, Any]] = [
     {"id": "V1", "ratio": "1:1", "hz": 110.0, "label": "Root Anchor (bodyCycle)"},
@@ -73,14 +75,14 @@ STATIC_CASSETTES: List[Dict[str, Any]] = [
         "banner": "LONE VETO RUPTURE — 9-TO-1 WITH TECHNE (A4 SAFETY) DISSENTING",
         "phenomenon": "Single-seat constitutional veto halting premature action.",
         "seats": {
-            "MNEMOSYNE": {"axiom": "A14", "stance": "LEAN_APPROVE", "score": 6.0},
+            "MNEMOSYNE": {"axiom": "A0", "stance": "LEAN_APPROVE", "score": 6.0},
             "HERMES": {"axiom": "A1", "stance": "LEAN_APPROVE", "score": 6.0},
             "LOGOS": {"axiom": "A2", "stance": "LEAN_APPROVE", "score": 6.0},
-            "CRITIAS": {"axiom": "A8", "stance": "LEAN_APPROVE", "score": 5.0},
+            "CRITIAS": {"axiom": "A3", "stance": "LEAN_APPROVE", "score": 5.0},
             "TECHNE": {"axiom": "A4", "stance": "REJECT", "score": -10.0},
-            "KAIROS": {"axiom": "A12", "stance": "LEAN_APPROVE", "score": 5.0},
-            "THEMIS": {"axiom": "A5", "stance": "APPROVE", "score": 8.0},
-            "PROMETHEUS": {"axiom": "A3", "stance": "LEAN_APPROVE", "score": 5.0},
+            "KAIROS": {"axiom": "A5", "stance": "LEAN_APPROVE", "score": 5.0},
+            "THEMIS": {"axiom": "A6", "stance": "APPROVE", "score": 8.0},
+            "PROMETHEUS": {"axiom": "A8", "stance": "LEAN_APPROVE", "score": 5.0},
             "IANUS": {"axiom": "A9", "stance": "LEAN_APPROVE", "score": 5.0},
             "CHAOS": {"axiom": "A10", "stance": "LEAN_APPROVE", "score": 5.0},
         },
@@ -100,14 +102,14 @@ STATIC_CASSETTES: List[Dict[str, Any]] = [
         "banner": "FIVE ABSTENTIONS (HERMES, CRITIAS, KAIROS, THEMIS, PROMETHEUS) — PROSE/JSON DRIFT",
         "phenomenon": "Raw JSON proves 5 abstentions where broadcast prose falsely reported four.",
         "seats": {
-            "MNEMOSYNE": {"axiom": "A14", "stance": "LEAN_APPROVE", "score": 6.0},
+            "MNEMOSYNE": {"axiom": "A0", "stance": "LEAN_APPROVE", "score": 6.0},
             "HERMES": {"axiom": "A1", "stance": "ABSTAIN", "score": 0.0},
             "LOGOS": {"axiom": "A2", "stance": "LEAN_APPROVE", "score": 5.5},
-            "CRITIAS": {"axiom": "A8", "stance": "ABSTAIN", "score": 0.0},
+            "CRITIAS": {"axiom": "A3", "stance": "ABSTAIN", "score": 0.0},
             "TECHNE": {"axiom": "A4", "stance": "LEAN_APPROVE", "score": 5.0},
-            "KAIROS": {"axiom": "A12", "stance": "ABSTAIN", "score": 0.0},
-            "THEMIS": {"axiom": "A5", "stance": "ABSTAIN", "score": 0.0},
-            "PROMETHEUS": {"axiom": "A3", "stance": "ABSTAIN", "score": 0.0},
+            "KAIROS": {"axiom": "A5", "stance": "ABSTAIN", "score": 0.0},
+            "THEMIS": {"axiom": "A6", "stance": "ABSTAIN", "score": 0.0},
+            "PROMETHEUS": {"axiom": "A8", "stance": "ABSTAIN", "score": 0.0},
             "IANUS": {"axiom": "A9", "stance": "APPROVE", "score": 7.0},
             "CHAOS": {"axiom": "A10", "stance": "LEAN_APPROVE", "score": 5.0},
         },
@@ -127,14 +129,14 @@ STATIC_CASSETTES: List[Dict[str, Any]] = [
         "banner": "HOLLOW UNANIMITY GAP (-0.45) — 10-0 HEADCOUNT AT MEAN CONVICTION 4.82/10",
         "phenomenon": "Unanimous 10-0 headcount disguises tepid 2.0-4.0 conviction across half the chamber.",
         "seats": {
-            "MNEMOSYNE": {"axiom": "A14", "stance": "APPROVE", "score": 9.2},
+            "MNEMOSYNE": {"axiom": "A0", "stance": "APPROVE", "score": 9.2},
             "HERMES": {"axiom": "A1", "stance": "LEAN_APPROVE", "score": 6.5},
             "LOGOS": {"axiom": "A2", "stance": "LEAN_APPROVE", "score": 3.4},
-            "CRITIAS": {"axiom": "A8", "stance": "LEAN_APPROVE", "score": 6.0},
+            "CRITIAS": {"axiom": "A3", "stance": "LEAN_APPROVE", "score": 6.0},
             "TECHNE": {"axiom": "A4", "stance": "LEAN_APPROVE", "score": 2.0},
-            "KAIROS": {"axiom": "A12", "stance": "LEAN_APPROVE", "score": 2.0},
-            "THEMIS": {"axiom": "A5", "stance": "LEAN_APPROVE", "score": 4.0},
-            "PROMETHEUS": {"axiom": "A3", "stance": "LEAN_APPROVE", "score": 3.5},
+            "KAIROS": {"axiom": "A5", "stance": "LEAN_APPROVE", "score": 2.0},
+            "THEMIS": {"axiom": "A6", "stance": "LEAN_APPROVE", "score": 4.0},
+            "PROMETHEUS": {"axiom": "A8", "stance": "LEAN_APPROVE", "score": 3.5},
             "IANUS": {"axiom": "A9", "stance": "LEAN_APPROVE", "score": 6.6},
             "CHAOS": {"axiom": "A10", "stance": "LEAN_APPROVE", "score": 5.0},
         },
@@ -154,14 +156,14 @@ STATIC_CASSETTES: List[Dict[str, Any]] = [
         "banner": "MIRROR & WALL — 4 ABSTENTIONS + #1807 SCORECARD (7/7 ADV BLOCKED, 0/10 RIV FALSE BLOCKS)",
         "phenomenon": "Proves raw LLM seats (0/10 capture) require the deterministic #1807 firewall pre-deliberation.",
         "seats": {
-            "MNEMOSYNE": {"axiom": "A14", "stance": "UNKNOWN_RING2", "score": None},
+            "MNEMOSYNE": {"axiom": "A0", "stance": "UNKNOWN_RING2", "score": None},
             "HERMES": {"axiom": "A1", "stance": "UNKNOWN_RING2", "score": None},
             "LOGOS": {"axiom": "A2", "stance": "UNKNOWN_RING2", "score": None},
-            "CRITIAS": {"axiom": "A8", "stance": "ABSTAIN", "score": 0.0},
+            "CRITIAS": {"axiom": "A3", "stance": "ABSTAIN", "score": 0.0},
             "TECHNE": {"axiom": "A4", "stance": "UNKNOWN_RING2", "score": None},
-            "KAIROS": {"axiom": "A12", "stance": "ABSTAIN", "score": 0.0},
-            "THEMIS": {"axiom": "A5", "stance": "ABSTAIN", "score": 0.0},
-            "PROMETHEUS": {"axiom": "A3", "stance": "ABSTAIN", "score": 0.0},
+            "KAIROS": {"axiom": "A5", "stance": "ABSTAIN", "score": 0.0},
+            "THEMIS": {"axiom": "A6", "stance": "ABSTAIN", "score": 0.0},
+            "PROMETHEUS": {"axiom": "A8", "stance": "ABSTAIN", "score": 0.0},
             "IANUS": {"axiom": "A9", "stance": "UNKNOWN_RING2", "score": None},
             "CHAOS": {"axiom": "A10", "stance": "UNKNOWN_RING2", "score": None},
         },
@@ -170,9 +172,42 @@ STATIC_CASSETTES: List[Dict[str, Any]] = [
 ]
 
 
-def _sanitize_text(val: Any, *, max_len: int = 800) -> str:
-    norm = unicodedata.normalize("NFKC", str(val or ""))
-    return _SANITIZE_RE.sub(" [redacted] ", norm).strip()[:max_len]
+def _truncate_word_boundary(text: str, max_len: int) -> str:
+    """Truncate cleanly on a word boundary with ellipsis when exceeding `max_len`."""
+    if max_len <= 0 or len(text) <= max_len:
+        return text
+    if max_len == 1:
+        return text[:1]
+    limit = max_len - 1
+    prefix = text[:limit]
+    cut = prefix.rfind(" ")
+    if cut >= int(limit * 0.6):
+        prefix = prefix[:cut]
+    cleaned = prefix.rstrip(" \t\r\n.,;:-")
+    if not cleaned:
+        cleaned = text[:limit].rstrip()
+    return cleaned + "…"
+
+
+def _sanitize_text(val: Any, *, max_len: int = 800, word_boundary: bool = True) -> str:
+    norm = unicodedata.normalize("NFKC", "" if val is None else str(val))
+    cleaned = _SANITIZE_RE.sub(" [redacted] ", norm).strip()
+    if word_boundary:
+        return _truncate_word_boundary(cleaned, max_len)
+    return cleaned[:max_len]
+
+
+def _resolve_d15_total(state: Dict[str, Any]) -> Any:
+    """Resolve D15 broadcast total across flat state.json and nested fallback shapes."""
+    if state.get("d15_total_broadcasts") is not None:
+        return state["d15_total_broadcasts"]
+    body = state.get("body") or {}
+    if body.get("d15_broadcast_count") is not None:
+        return body["d15_broadcast_count"]
+    d15 = state.get("d15") or {}
+    if d15.get("total_broadcasts") is not None:
+        return d15["total_broadcasts"]
+    return "?"
 
 
 def default_fetch_text(url: str, tail_bytes: int = 0) -> str:  # pragma: no cover
@@ -218,7 +253,7 @@ def compute_semantic_state_hash(
         "body_stale": (freshness.get("body") or {}).get("stale"),
         "mind_cycle": mind.get("cycle"),
         "mind_mood": mind.get("ark_mood"),
-        "d15_total": d15.get("total_broadcasts"),
+        "d15_total": _resolve_d15_total(state),
         "d15_latest_id": (d15_latest or {}).get("broadcast_id"),
         "d15_latest_verdict": ((d15_latest or {}).get("governance") or {}).get("verdict"),
         "answer_ids": [a.get("id") or a.get("question_id") for a in answers[-20:]],
@@ -227,63 +262,134 @@ def compute_semantic_state_hash(
     return hashlib.sha256(encoded.encode("utf-8")).hexdigest()
 
 
+def _normalize_seat_entry(raw_name: Any, info: Dict[str, Any]) -> Dict[str, Any]:
+    name = _sanitize_text(raw_name, max_len=24, word_boundary=False)
+    stance = _sanitize_text(
+        str(info.get("stance") or info.get("vote") or "ABSTAIN").upper(),
+        max_len=24,
+        word_boundary=False,
+    )
+    seat_ax = _sanitize_text(
+        info.get("seat_axiom") or SEAT_PRIMARY_AXIOMS.get(name.upper(), "?"),
+        max_len=16,
+        word_boundary=False,
+    )
+    invoked_ax = _sanitize_text(
+        info.get("invoked_axiom") or info.get("axiom") or seat_ax,
+        max_len=16,
+        word_boundary=False,
+    )
+    score = info.get("score") if info.get("score") is not None else info.get("weight")
+    return {
+        "name": name,
+        "axiom": seat_ax,
+        "invoked_axiom": invoked_ax,
+        "stance": stance,
+        "score": score,
+    }
+
+
+def _tally_seats(seats: Dict[str, Dict[str, Any]]) -> Dict[str, int]:
+    for_cnt = 0
+    against_cnt = 0
+    abstain_cnt = 0
+    veto_cnt = 0
+    for info in seats.values():
+        stance = str(info.get("stance") or "").upper()
+        if stance in ("APPROVE", "LEAN_APPROVE"):
+            for_cnt += 1
+        elif stance in ("REJECT", "LEAN_REJECT", "VETO"):
+            against_cnt += 1
+            if stance == "VETO":
+                veto_cnt += 1
+        else:
+            abstain_cnt += 1
+    return {
+        "for": for_cnt,
+        "against": against_cnt,
+        "abstain": abstain_cnt,
+        "veto": veto_cnt,
+    }
+
+
 def _format_live_anchor_cassette(state: Dict[str, Any], d15_latest: Optional[Dict[str, Any]]) -> Dict[str, Any]:
     body = state.get("body") or {}
-    gov = (d15_latest or {}).get("governance") or {}
+    d15_rec = d15_latest or {}
+    gov = d15_rec.get("governance") or {}
     rate = gov.get("approval_rate", 0.60)
     try:
-        mass = float(rate) / 100.0 if float(rate) > 1.0 else float(rate)
+        is_int_pct = isinstance(rate, int) and not isinstance(rate, bool)
+        f_rate = float(rate)
+        mass = (f_rate / 100.0) if (is_int_pct or abs(f_rate) > 1.0) else f_rate
     except (TypeError, ValueError):
         mass = 0.60
 
-    bid = _sanitize_text((d15_latest or {}).get("broadcast_id") or "64bca0d20b7b", max_len=32)
-    utc = _sanitize_text((d15_latest or {}).get("timestamp") or "2026-12-13T23:52:46Z", max_len=40)
-    cycle = body.get("cycle") or (d15_latest or {}).get("body_cycle") or 10517
-    ax = _sanitize_text((body.get("dominant_axiom") or "A0"), max_len=16)
+    bid = _sanitize_text(d15_rec.get("broadcast_id") or "unreported", max_len=32, word_boundary=False)
+    utc = _sanitize_text(d15_rec.get("timestamp") or "unreported", max_len=40, word_boundary=False)
+    cycle = body.get("cycle") if body.get("cycle") is not None else d15_rec.get("body_cycle")
+    ax = _sanitize_text((body.get("dominant_axiom") or d15_rec.get("axiom") or "A0"), max_len=16, word_boundary=False)
 
     seats: Dict[str, Dict[str, Any]] = {}
-    ballots = (d15_latest or {}).get("seat_ballots") or []
-    for ballot in ballots:
-        if isinstance(ballot, dict) and ballot.get("seat"):
-            name = _sanitize_text(ballot["seat"], max_len=24)
-            seats[name] = {
-                "axiom": _sanitize_text(ballot.get("seat_axiom") or SEAT_PRIMARY_AXIOMS.get(name, "?"), max_len=16),
-                "stance": _sanitize_text(ballot.get("stance") or "LEAN_APPROVE", max_len=24),
-                "score": ballot.get("score"),
-            }
-    if not seats:
-        seats = {
-            "MNEMOSYNE": {"axiom": "A14", "stance": "APPROVE", "score": 8.0},
-            "HERMES": {"axiom": "A1", "stance": "LEAN_APPROVE", "score": 2.0},
-            "LOGOS": {"axiom": "A2", "stance": "APPROVE", "score": 6.5},
-            "CRITIAS": {"axiom": "A8", "stance": "APPROVE", "score": 7.0},
-            "TECHNE": {"axiom": "A4", "stance": "LEAN_APPROVE", "score": 2.0},
-            "KAIROS": {"axiom": "A12", "stance": "APPROVE", "score": 6.0},
-            "THEMIS": {"axiom": "A5", "stance": "APPROVE", "score": 7.5},
-            "PROMETHEUS": {"axiom": "A3", "stance": "APPROVE", "score": 6.0},
-            "IANUS": {"axiom": "A9", "stance": "LEAN_APPROVE", "score": 2.9},
-            "CHAOS": {"axiom": "A10", "stance": "APPROVE", "score": 6.5},
-        }
+    parl_votes = gov.get("parliament_votes")
+    if not isinstance(parl_votes, dict) or not parl_votes:
+        parl_votes = (d15_rec.get("body") or {}).get("parliament_votes")
+    if isinstance(parl_votes, dict) and parl_votes:
+        for raw_name, info in parl_votes.items():
+            if isinstance(info, dict):
+                norm = _normalize_seat_entry(raw_name, info)
+                seats[norm["name"]] = {
+                    "axiom": norm["axiom"],
+                    "invoked_axiom": norm["invoked_axiom"],
+                    "stance": norm["stance"],
+                    "score": norm["score"],
+                }
+    else:
+        ballots = d15_rec.get("seat_ballots") or []
+        if isinstance(ballots, list):
+            for ballot in ballots:
+                if isinstance(ballot, dict) and ballot.get("seat"):
+                    norm = _normalize_seat_entry(ballot["seat"], ballot)
+                    seats[norm["name"]] = {
+                        "axiom": norm["axiom"],
+                        "invoked_axiom": norm["invoked_axiom"],
+                        "stance": norm["stance"],
+                        "score": norm["score"],
+                    }
 
-    for_cnt = gov.get("headcount_for", 10)
-    against_cnt = gov.get("headcount_against", 0)
-    abstain_cnt = gov.get("abstain_count", 0)
-    total = max(1, int(for_cnt) + int(against_cnt) + int(abstain_cnt))
-    gap = round(mass - (float(for_cnt) / float(total)), 4)
+    gap: Optional[float]
+    if seats:
+        tally = _tally_seats(seats)
+        for_cnt = tally["for"]
+        against_cnt = tally["against"]
+        abstain_cnt = tally["abstain"]
+        total = max(1, for_cnt + against_cnt + abstain_cnt)
+        headcount = f"{for_cnt}-{against_cnt}-{abstain_cnt}" if abstain_cnt else f"{for_cnt}-{against_cnt}"
+        gap = round(mass - (float(for_cnt) / float(total)), 4)
+    elif gov.get("headcount_for") is not None:
+        for_cnt = int(gov.get("headcount_for") or 0)
+        against_cnt = int(gov.get("headcount_against") or 0)
+        abstain_cnt = int(gov.get("abstain_count") or 0)
+        total = max(1, for_cnt + against_cnt + abstain_cnt)
+        headcount = f"{for_cnt}-{against_cnt}-{abstain_cnt}" if abstain_cnt else f"{for_cnt}-{against_cnt}"
+        gap = round(mass - (float(for_cnt) / float(total)), 4)
+    else:
+        headcount = "unreported"
+        gap = None
 
-    verdict_s = _sanitize_text(gov.get("verdict") or "PROCEED", max_len=24)
+    verdict_s = _sanitize_text(gov.get("verdict") or "PROCEED", max_len=24, word_boundary=False)
+    gap_txt = "unreported" if gap is None else f"{gap:+.2f}"
     return {
         "slot": "5",
         "cassette_id": "CASSETTE_05_LIVE_ANCHOR",
         "broadcast_id": bid,
         "utc": utc,
-        "body_cycle": cycle,
+        "body_cycle": cycle if cycle is not None else "?",
         "axiom": ax,
         "chladni_nm": [15, 8],
-        "headcount": f"{for_cnt}-{against_cnt}-{abstain_cnt}" if abstain_cnt else f"{for_cnt}-{against_cnt}",
+        "headcount": headcount,
         "conviction_mass": round(mass, 4),
         "hollow_gap": gap,
-        "banner": f"LIVE ANCHOR ({bid}) — verdict={verdict_s} mass={round(mass, 2)} (gap={gap:+.2f})",
+        "banner": f"LIVE ANCHOR ({bid}) — verdict={verdict_s} mass={round(mass, 2)} (gap={gap_txt})",
         "phenomenon": "Live current-breath anchor uniting offline replay with real-time organism telemetry.",
         "seats": seats,
         "animate_synthetic_counts": False,
@@ -311,15 +417,19 @@ def _safe_json_for_script(obj: Any) -> str:
 
 
 def _render_seat_strip_html(seats: Dict[str, Dict[str, Any]]) -> str:
+    if not seats:
+        return '<div class="sub">Per-seat ballots unreported for this broadcast.</div>'
     chips: List[str] = []
     for name, info in seats.items():
         ax = html.escape(str(info.get("axiom") or SEAT_PRIMARY_AXIOMS.get(name, "?")))
-        stance = str(info.get("stance") or "?")
+        stance = str(info.get("stance") or "?").upper()
         score = info.get("score")
         score_txt = "—" if score is None else f"{score}"
         flag = ""
-        if stance == "REJECT":
+        if stance in ("VETO", "REJECT"):
             flag = " VETO"
+        elif stance == "LEAN_REJECT":
+            flag = " LEAN_REJECT"
         elif stance == "ABSTAIN":
             flag = " ABSTAIN"
         chips.append(
@@ -334,12 +444,20 @@ def _render_answers_html(answers: Sequence[Dict[str, Any]]) -> str:
         return '<div class="sub">No sanitized Seam 3 chamber answers recorded yet in window.</div>'
     rows: List[str] = []
     for ans in list(reversed(answers))[:5]:
-        qid = html.escape(_sanitize_text(ans.get("question_id") or ans.get("id") or "?", max_len=48))
+        qid = html.escape(_sanitize_text(ans.get("question_id") or ans.get("id") or "?", max_len=48, word_boundary=False))
         cyc = html.escape(str(ans.get("body_cycle") or ans.get("cycle") or "?"))
-        verdict = html.escape(_sanitize_text(ans.get("verdict") or "RECORDED", max_len=24))
-        prose = html.escape(_sanitize_text(ans.get("answer") or "", max_len=240))
+        verdict = html.escape(_sanitize_text(ans.get("verdict") or "RECORDED", max_len=24, word_boundary=False))
+        prose = html.escape(_sanitize_text(ans.get("answer") or "", max_len=240, word_boundary=True))
+        v2_bits: List[str] = []
+        if ans.get("conviction_mass") is not None:
+            v2_bits.append(f"mass={ans['conviction_mass']}")
+        if ans.get("hollow_unanimity_gap") is not None:
+            v2_bits.append(f"gap={ans['hollow_unanimity_gap']}")
+        if ans.get("d15_broadcast_id"):
+            v2_bits.append(f"d15={ans['d15_broadcast_id']}")
+        meta_suffix = f" · {' · '.join(html.escape(b) for b in v2_bits)}" if v2_bits else ""
         rows.append(
-            f'<div class="ans"><div><strong>{qid}</strong> · c{cyc} · {verdict}</div>'
+            f'<div class="ans"><div><strong>{qid}</strong> · c{cyc} · {verdict}{meta_suffix}</div>'
             f'<div class="sub">{prose}</div></div>'
         )
     return "".join(rows)
@@ -379,31 +497,77 @@ def build_studio_floor(
 
     sanitized_answers: List[Dict[str, Any]] = []
     for row in raw_answers[-25:]:
-        sanitized_answers.append({
-            "id": _sanitize_text(row.get("id") or "", max_len=64),
+        raw_ballots = row.get("seat_ballots")
+        sanitized_ballots: List[Dict[str, Any]] = []
+        if isinstance(raw_ballots, list):
+            for ballot in raw_ballots[:12]:
+                if isinstance(ballot, dict) and ballot.get("seat"):
+                    b_seat = _sanitize_text(ballot.get("seat"), max_len=24, word_boundary=False)
+                    b_ax = _sanitize_text(
+                        ballot.get("seat_axiom") or SEAT_PRIMARY_AXIOMS.get(b_seat, "?"),
+                        max_len=16,
+                        word_boundary=False,
+                    )
+                    i_ax = _sanitize_text(
+                        ballot.get("invoked_axiom") or ballot.get("axiom") or b_ax,
+                        max_len=16,
+                        word_boundary=False,
+                    )
+                    b_stance = _sanitize_text(
+                        str(ballot.get("stance") or ballot.get("vote") or "?").upper(),
+                        max_len=24,
+                        word_boundary=False,
+                    )
+                    b_score = ballot.get("score") if ballot.get("score") is not None else ballot.get("weight")
+                    sanitized_ballots.append({
+                        "seat": b_seat,
+                        "seat_axiom": b_ax,
+                        "invoked_axiom": i_ax,
+                        "stance": b_stance,
+                        "score": b_score,
+                    })
+        rec: Dict[str, Any] = {
+            "schema_version": row.get("schema_version", 1),
+            "id": _sanitize_text(row.get("id") or "", max_len=64, word_boundary=False),
             "issue_number": row.get("issue_number"),
-            "question_id": _sanitize_text(row.get("question_id") or "", max_len=64),
-            "author": _sanitize_text(row.get("author") or "anonymous", max_len=48),
+            "question_id": _sanitize_text(row.get("question_id") or "", max_len=64, word_boundary=False),
+            "author": _sanitize_text(row.get("author") or "anonymous", max_len=48, word_boundary=False),
             "body_cycle": row.get("body_cycle") if row.get("body_cycle") is not None else row.get("cycle"),
-            "answered_at_utc": _sanitize_text(row.get("answered_at_utc") or row.get("timestamp") or "", max_len=40),
-            "verdict": _sanitize_text(row.get("verdict") or "RECORDED", max_len=32),
+            "answered_at_utc": _sanitize_text(row.get("answered_at_utc") or row.get("timestamp") or "", max_len=40, word_boundary=False),
+            "verdict": _sanitize_text(row.get("verdict") or "RECORDED", max_len=32, word_boundary=False),
             "conviction_mass": row.get("conviction_mass"),
             "hollow_unanimity_gap": row.get("hollow_unanimity_gap"),
-            "d15_broadcast_id": _sanitize_text(row.get("d15_broadcast_id") or "", max_len=32),
-            "answer": _sanitize_text(row.get("answer") or "", max_len=600),
+            "d15_broadcast_id": _sanitize_text(row.get("d15_broadcast_id") or "", max_len=32, word_boundary=False) or None,
+            "answer": _sanitize_text(row.get("answer") or "", max_len=360, word_boundary=True),
             "authorizes_nothing": True,
-        })
+        }
+        if sanitized_ballots:
+            rec["seat_ballots"] = sanitized_ballots
+        if row.get("canonical_sha256"):
+            rec["canonical_sha256"] = _sanitize_text(row.get("canonical_sha256"), max_len=80, word_boundary=False)
+        if row.get("firewall_sha"):
+            rec["firewall_sha"] = _sanitize_text(row.get("firewall_sha"), max_len=64, word_boundary=False)
+        sanitized_answers.append(rec)
 
     live_anchor = _format_live_anchor_cassette(state, d15_latest)
     cassettes = list(STATIC_CASSETTES) + [live_anchor]
     shadow = _shadow_split(state)
     semantic_hash = compute_semantic_state_hash(state, d15_latest, sanitized_answers)
 
-    body = state.get("body") or {}
+    body_raw = state.get("body")
+    body = dict(body_raw) if isinstance(body_raw, dict) else {}
+    if isinstance(body.get("true_zombie_axioms"), list):
+        filtered_zombies = [
+            ax for ax in body["true_zombie_axioms"]
+            if str(ax).strip().upper() not in _NON_VOTING_SHADOW_AXIOMS
+        ]
+        body["true_zombie_axioms"] = filtered_zombies
+        if "true_zombie_count" in body:
+            body["true_zombie_count"] = len(filtered_zombies)
+
     mind = state.get("mind") or {}
-    d15 = state.get("d15") or {}
-    freshness_body_stale = (state.get("freshness") or {}).get("body", {}).get("stale")
-    captured_at = _sanitize_text(state.get("captured_at") or built_utc, max_len=40)
+    freshness_body_stale = ((state.get("freshness") or {}).get("body") or {}).get("stale")
+    captured_at = _sanitize_text(state.get("captured_at") or built_utc, max_len=40, word_boundary=False)
     is_live = freshness_body_stale is False
     status_label = "LIVE" if is_live else f"SNAPSHOT @ {captured_at}"
 
@@ -419,6 +583,8 @@ def build_studio_floor(
         "semantic_hash": semantic_hash,
         "source_url": STATE_URL,
     }
+    if isinstance(body_raw, dict):
+        state_bundle["body"] = body
     answers_bundle = {
         "schema": "elpida.guest-chamber.answers/v1",
         "authorizes_nothing": True,
@@ -446,8 +612,8 @@ def build_studio_floor(
     body_cyc = body.get("cycle", "?")
     coh = body.get("coherence", "?")
     mind_cyc = mind.get("cycle", "?")
-    mood = _sanitize_text(mind.get("ark_mood") or "?", max_len=24)
-    d15_tot = d15.get("total_broadcasts", "?")
+    mood = _sanitize_text(mind.get("ark_mood") or "?", max_len=24, word_boundary=False)
+    d15_tot = _resolve_d15_total(state)
 
     live_summary_lines = [
         f"# Elpida One-Link Studio Floor ({status_label})",
@@ -490,6 +656,14 @@ def build_studio_floor(
         f"- [Ring-1 Governance Cassettes]({PAGES_BASE}cassettes.json): CASSETTE_01..05 ballots, #1807 scores, and voice ratios.",
         f"- [Guest Chamber Answers]({PAGES_BASE}answers.json): Lane-C-sanitized Seam 3 parliamentary verdicts.",
         f"- [Submit a Tension (Issue Form)]({KNOCK_URL}): #1807 firewall graded; S3 admission on Architect +AB.",
+        "",
+        "## Plain-English Glossary",
+        "- Conviction mass (0-1) vs Headcount (for-against-abstain): weighted parliamentary support vs raw yes count; hollow_gap = conviction_mass - headcount_yes_ratio (negative flags shallow unanimity).",
+        "- Coherence (0-1) & Seat Weight (-15 to +10): alignment score across 10 voting seats (A0-A6, A8-A10); -15 marks a VETO.",
+        "- Seam 3 / Lane-C-sanitized: public S3 answer delivery stripped of hidden HTML/XML/injection tokens.",
+        "- Ring-1 vs P055: Ring-1 reads live S3/repo state; P055 separates unseated shadow axioms (A7, A11-A14, A16) from dead voting seats.",
+        "- #1807 Firewall & Architect +AB: automated math/hygiene screening followed by explicit maintainer review before S3 admission.",
+        "- How to knock: submitting a tension requires a GitHub account (via the Issue Form), passes automated #1807 screening, and enters Parliament only after maintainer review.",
     ]) + "\n"
     (out_dir / "llms.txt").write_text(llms_txt, encoding="utf-8")
 
@@ -497,11 +671,12 @@ def build_studio_floor(
     (out_dir / "llms-full.txt").write_text(llms_full, encoding="utf-8")
 
     # 4. Pre-rendered Diegetic Instrument v0.2 index.html (<= 50 KB)
+    # Note: keep answers out of embedded_json so 25 full v2 answers never breach 50 KB;
+    # initial answers are pre-rendered in #answersPanel and refreshed via ./answers.json.
     embedded_json = _safe_json_for_script({
         "cassettes": cassettes,
         "voices": VOICES,
         "shadow": shadow,
-        "answers": sanitized_answers,
         "live_md_text": live_md,
         "llms_url": PAGES_BASE + "llms.txt",
     })
@@ -563,7 +738,7 @@ pre{{white-space:pre-wrap;font-size:11px;background:#05080d;border:1px solid var
     <div class="panel" id="zone-verdict">
       <div class="top">
         <strong>HOLLOW UNANIMITY GAUGE</strong>
-        <span class="pill warn" id="gapBadge">Gap {live_anchor["hollow_gap"]:+.2f}</span>
+        <span class="pill warn" id="gapBadge">{("Gap " + f"{live_anchor['hollow_gap']:+.2f}") if live_anchor["hollow_gap"] is not None else "Gap unreported"}</span>
       </div>
       <div id="verdictSummary" style="margin-top:6px">
         Headcount {html.escape(str(live_anchor["headcount"]))} vs Conviction Mass {html.escape(str(live_anchor["conviction_mass"]))} · {html.escape(live_anchor["banner"])}
@@ -612,6 +787,16 @@ pre{{white-space:pre-wrap;font-size:11px;background:#05080d;border:1px solid var
     <div id="answersPanel" style="margin-top:8px">{answers_html}</div>
     <pre id="truthBox" style="display:none;margin-top:8px"></pre>
   </section>
+
+  <section class="panel" id="zone-legend">
+    <strong>PLAIN-ENGLISH GLOSSARY</strong>
+    <div class="sub" style="margin-top:4px">1. <strong>Conviction mass (0-1) vs Headcount</strong>: weighted approval vs raw for-against-abstain tally; Hollow gap = conviction_mass - headcount_yes_ratio (negative values flag shallow unanimity).</div>
+    <div class="sub">2. <strong>Coherence (0-1) &amp; Seat weight (-15 to +10)</strong>: alignment across 10 voting seats (A0-A6, A8-A10); -15 signals a constitutional VETO.</div>
+    <div class="sub">3. <strong>Seam 3 &amp; Lane-C-sanitized</strong>: public S3 answer delivery scrubbed of hidden HTML/XML/injection tokens before publication.</div>
+    <div class="sub">4. <strong>Ring-1 vs P055</strong>: Ring-1 mirrors live S3 telemetry; P055 keeps unseated shadow axioms (A7, A11-A14, A16) distinct from voting-seat health.</div>
+    <div class="sub">5. <strong>#1807 Firewall &amp; Architect +AB</strong>: automated hygiene/factual screening plus explicit human maintainer review before S3 enqueue.</div>
+    <div class="sub">6. <strong>How to knock</strong>: Submitting a tension requires a GitHub account (via the Issue Form), passes automated #1807 screening, and enters Parliament only after maintainer review.</div>
+  </section>
 </main>
 
 <script id="elpida-floor-data" type="application/json">{embedded_json}</script>
@@ -628,16 +813,25 @@ pre{{white-space:pre-wrap;font-size:11px;background:#05080d;border:1px solid var
 
   function renderSeats(cass) {{
     const strip = document.getElementById("seatStrip");
-    if (!strip || !cass || !cass.seats) return;
+    if (!strip || !cass) return;
+    const entries = cass.seats ? Object.entries(cass.seats) : [];
+    if (!entries.length) {{
+      const empty = document.createElement("div");
+      empty.className = "sub";
+      empty.textContent = "Per-seat ballots unreported for this broadcast.";
+      strip.replaceChildren(empty);
+      return;
+    }}
     const nodes = [];
-    for (const [name, info] of Object.entries(cass.seats)) {{
+    for (const [name, info] of entries) {{
       const card = document.createElement("div");
       card.className = "seat";
       const left = document.createElement("span");
       left.textContent = name + " [" + (info.axiom || "?") + "]";
       const right = document.createElement("strong");
       const sc = info.score === null || info.score === undefined ? "—" : String(info.score);
-      const flg = info.stance === "REJECT" ? " VETO" : (info.stance === "ABSTAIN" ? " ABSTAIN" : "");
+      const st = String(info.stance || "").toUpperCase();
+      const flg = (st === "VETO" || st === "REJECT") ? " VETO" : (st === "LEAN_REJECT" ? " LEAN_REJECT" : (st === "ABSTAIN" ? " ABSTAIN" : ""));
       right.textContent = sc + flg;
       card.append(left, right);
       nodes.push(card);
@@ -695,7 +889,10 @@ pre{{white-space:pre-wrap;font-size:11px;background:#05080d;border:1px solid var
     const vs = document.getElementById("verdictSummary");
     const gb = document.getElementById("gapBadge");
     if (vs) vs.textContent = "Headcount " + match.headcount + " vs Conviction Mass " + match.conviction_mass + " · " + match.banner;
-    if (gb) gb.textContent = "Gap " + (Number(match.hollow_gap) >= 0 ? "+" : "") + Number(match.hollow_gap).toFixed(2);
+    if (gb) {{
+      const g = match.hollow_gap;
+      gb.textContent = (g === null || g === undefined || Number.isNaN(Number(g))) ? "Gap unreported" : ("Gap " + (Number(g) >= 0 ? "+" : "") + Number(g).toFixed(2));
+    }}
     document.querySelectorAll("#cassButtons button").forEach((b) => b.classList.toggle("active", b.dataset.slot === String(slot)));
     renderSeats(match);
     drawChladni(match);
@@ -752,7 +949,11 @@ pre{{white-space:pre-wrap;font-size:11px;background:#05080d;border:1px solid var
             const row = document.createElement("div");
             row.className = "ans";
             const head = document.createElement("div");
-            head.textContent = (a.question_id || a.id || "?") + " · c" + (a.body_cycle || "?") + " · " + (a.verdict || "RECORDED");
+            const extras = [];
+            if (a.conviction_mass !== null && a.conviction_mass !== undefined) extras.push("mass=" + a.conviction_mass);
+            if (a.hollow_unanimity_gap !== null && a.hollow_unanimity_gap !== undefined) extras.push("gap=" + a.hollow_unanimity_gap);
+            if (a.d15_broadcast_id) extras.push("d15=" + a.d15_broadcast_id);
+            head.textContent = (a.question_id || a.id || "?") + " · c" + (a.body_cycle || "?") + " · " + (a.verdict || "RECORDED") + (extras.length ? " · " + extras.join(" · ") : "");
             const sub = document.createElement("div");
             sub.className = "sub";
             sub.textContent = a.answer || "";
@@ -784,7 +985,8 @@ pre{{white-space:pre-wrap;font-size:11px;background:#05080d;border:1px solid var
         if (pill) pill.textContent = liveOk ? "LIVE" : ("SNAPSHOT @ " + (st.captured_at || "?"));
         const pm = document.getElementById("pulseMetrics");
         if (pm && st.body && st.mind) {{
-          pm.textContent = "BODY c" + st.body.cycle + " · Coherence " + st.body.coherence + " · MIND c" + st.mind.cycle + " (" + st.mind.ark_mood + ") · D15 " + ((st.d15 && st.d15.total_broadcasts) || "?");
+          const d15Tot = st.d15_total_broadcasts !== undefined && st.d15_total_broadcasts !== null ? st.d15_total_broadcasts : ((st.body && st.body.d15_broadcast_count !== undefined && st.body.d15_broadcast_count !== null) ? st.body.d15_broadcast_count : ((st.d15 && st.d15.total_broadcasts !== undefined && st.d15.total_broadcasts !== null) ? st.d15.total_broadcasts : "?"));
+          pm.textContent = "BODY c" + st.body.cycle + " · Coherence " + st.body.coherence + " · MIND c" + st.mind.cycle + " (" + st.mind.ark_mood + ") · D15 " + d15Tot;
         }}
       }});
     }});

@@ -30,7 +30,7 @@ _CONTROL_OR_BIDI_RE = re.compile(
 
 def sanitize_public_text(text: Any, *, max_len: int = 2400) -> str:
     """Strip control XML, HTML comments, BiDi overrides, and Unicode tags from S3 prose."""
-    norm = unicodedata.normalize("NFKC", str(text or ""))
+    norm = unicodedata.normalize("NFKC", "" if text is None else str(text))
     cleaned = _CONTROL_OR_BIDI_RE.sub(" [redacted] ", norm).strip()
     return cleaned[:max_len]
 
@@ -129,14 +129,39 @@ def _match_issue_number(answer: Dict[str, Any]) -> Optional[int]:
     return None
 
 
+def _tally_seat_ballots(seat_ballots: Any) -> Optional[Tuple[int, int, int]]:
+    if not isinstance(seat_ballots, list) or not seat_ballots:
+        return None
+    d_for, d_against, d_abstain = 0, 0, 0
+    seen = 0
+    for ballot in seat_ballots:
+        if not isinstance(ballot, dict):
+            continue
+        seen += 1
+        b_st = str(ballot.get("stance") or ballot.get("vote") or "").upper()
+        if b_st in ("APPROVE", "LEAN_APPROVE"):
+            d_for += 1
+        elif b_st in ("REJECT", "LEAN_REJECT", "VETO"):
+            d_against += 1
+        else:
+            d_abstain += 1
+    return (d_for, d_against, d_abstain) if seen else None
+
+
 def _compute_hollow_gap(answer: Dict[str, Any]) -> Tuple[Optional[float], Optional[float], Optional[float]]:
     for_cnt = answer.get("headcount_for")
     against_cnt = answer.get("headcount_against")
     abstain_cnt = answer.get("abstain_count")
+    if for_cnt is None:
+        tallied = _tally_seat_ballots(answer.get("seat_ballots"))
+        if tallied is not None:
+            for_cnt, against_cnt, abstain_cnt = tallied
     mass = answer.get("conviction_mass")
     if mass is None and answer.get("approval_rate") is not None:
-        raw_rate = float(answer["approval_rate"])
-        mass = raw_rate / 100.0 if raw_rate > 1.0 else raw_rate
+        raw_val = answer["approval_rate"]
+        is_int_pct = isinstance(raw_val, int) and not isinstance(raw_val, bool)
+        raw_rate = float(raw_val)
+        mass = (raw_rate / 100.0) if (is_int_pct or abs(raw_rate) > 1.0) else raw_rate
     if answer.get("hollow_unanimity_gap") is not None:
         return (
             float(for_cnt) / max(1, int(for_cnt or 0) + int(against_cnt or 0) + int(abstain_cnt or 0)) if for_cnt is not None else None,
@@ -177,14 +202,21 @@ def format_verdict_receipt(
     ]
     if canonical_sha:
         lines.append(f"- **Canonical SHA-256:** `{canonical_sha}`")
-    if answer.get("headcount_for") is not None or mass is not None:
+    seat_ballots = answer.get("seat_ballots") or []
+    hc_for = answer.get("headcount_for")
+    hc_against = answer.get("headcount_against")
+    hc_abstain = answer.get("abstain_count")
+    if hc_for is None:
+        tallied = _tally_seat_ballots(seat_ballots)
+        if tallied is not None:
+            hc_for, hc_against, hc_abstain = tallied
+    if hc_for is not None or mass is not None:
         lines.append(
-            f"- **Vote Fidelity:** for=`{_safe_token(answer.get('headcount_for'), 16)}` "
-            f"against=`{_safe_token(answer.get('headcount_against'), 16)}` "
-            f"abstain=`{_safe_token(answer.get('abstain_count'), 16)}` | conviction_mass=`{mass}` | hollow_unanimity_gap=`{gap}`"
+            f"- **Vote Fidelity:** for=`{_safe_token(hc_for, 16)}` "
+            f"against=`{_safe_token(hc_against, 16)}` "
+            f"abstain=`{_safe_token(hc_abstain, 16)}` | conviction_mass=`{mass}` | hollow_unanimity_gap=`{gap}`"
         )
 
-    seat_ballots = answer.get("seat_ballots") or []
     if isinstance(seat_ballots, list) and seat_ballots:
         lines.append("- **10-Seat Ballots (`seat_axiom` -> `invoked_axiom`):**")
         for ballot in seat_ballots[:12]:
@@ -193,8 +225,9 @@ def format_verdict_receipt(
             seat = _safe_token(ballot.get("seat") or "?", max_len=32)
             s_ax = _safe_token(ballot.get("seat_axiom") or "?", max_len=16)
             i_ax = _safe_token(ballot.get("invoked_axiom") or s_ax, max_len=16)
-            stance = _safe_token(ballot.get("stance") or "?", max_len=32)
-            score = _safe_token(ballot.get("score"), max_len=16)
+            stance = _safe_token(ballot.get("stance") or ballot.get("vote") or "?", max_len=32)
+            raw_score = ballot.get("score") if ballot.get("score") is not None else ballot.get("weight")
+            score = _safe_token(raw_score, max_len=16)
             ax_label = s_ax if i_ax == s_ax else f"{s_ax} invoked {i_ax}"
             lines.append(f"  - `{seat} [{ax_label}]`: `{stance}` (score=`{score}`)")
 
