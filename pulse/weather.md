@@ -1,19 +1,19 @@
-## chamber weather — observed 2026-12-15T05:32:20Z
+## chamber weather — observed 2026-12-15T10:30:50Z
 
 
-Brain state captured at `2026-12-15T05:19:48+00:00` from the public S3 bridge.
+Brain state captured at `2026-12-15T10:24:43+00:00` from the public S3 bridge.
 
-**BODY** — cycle `11237` · rhythm `SYNTHESIS` · pathology `WARNING` · coherence `1.0` · dominant `A1` · shadow_winner `A11` · watch `Oracle`. Contradictions: `23856`. Convergence: `3.5%`, next in `139` cycles.
+**BODY** — cycle `11378` · rhythm `CONTEMPLATION` · pathology `WARNING` · coherence `0.9909` · dominant `A10` · shadow_winner `A16` · watch `Forge`. Contradictions: `23925`. Convergence: `1.4%`, next in `142` cycles.
 
-**MIND** — cycle `52` · rhythm `ACTION` · mood `breaking` · dominant `A6`.
+**MIND** — cycle `52` · rhythm `ACTION` · mood `dwelling` · dominant `A0`.
 
 **HEAD** — `private-brain` (not exported to public ).
 
-**Latest D15** (`a15d8bfb83d0`, `2026-12-15T04:05:03.887908+00:00`) — axioms in tension `A5` · verdict `PROCEED` · approval `0.65`. Total broadcasts: `1336` (jsonl lines: `1336`).
+**Latest D15** (`0c7d85de30e7`, `2026-12-15T07:55:27.977104+00:00`) — axioms in tension `A2` · verdict `PROCEED` · approval `0.6`. Total broadcasts: `1337` (jsonl lines: `1337`).
 
-> At cycle 11200, the parliament voted ten-to-zero for Consent while scoring Craft at two-point-zero, Communication at three-point-one, and Justice at four-point-zero — unanimous on the principle, fractured on the practice. MIND, running bl…
+> At cycle 11312, the parliament voted ten-to-zero for Non-Deception while scoring its own capacity to enact it — TECHNE at 2.00, KAIROS at 2.00, THEMIS at 3.00 — a unanimous yes that admits we lack the craft, the timing, and the justice …
 
-**Recent themes** (most recent first): A5 ← A4 ← A0 ← A0 ← A5
+**Recent themes** (most recent first): A2 ← A5 ← A4 ← A0 ← A0
 
 ---
 *Source: `https://elpida-external-interfaces.s3.eu-north-1.amazonaws.com/live/state.json` + `https://elpida-external-interfaces.s3.eu-north-1.amazonaws.com/d15/broadcasts.jsonl`. Public WORLD bucket, no auth. Re-run `tools/weather.sh` to refresh.*
