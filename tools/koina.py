@@ -362,6 +362,23 @@ def split_jsonl_tail(body: bytes, partial_first: bool) -> list[dict]:
     return recs
 
 
+def _truncate_word_boundary(text: str, max_len: int = 160) -> str:
+    collapsed = " ".join(text.split())
+    if max_len <= 0 or len(collapsed) <= max_len:
+        return collapsed
+    if max_len == 1:
+        return collapsed[:1]
+    limit = max_len - 1
+    prefix = collapsed[:limit]
+    cut = prefix.rfind(" ")
+    if cut >= int(limit * 0.6):
+        prefix = prefix[:cut]
+    cleaned = prefix.rstrip(" \t\r\n.,;:-")
+    if not cleaned:
+        cleaned = collapsed[:limit].rstrip()
+    return cleaned + "…"
+
+
 def norm_broadcast(rec: dict) -> dict:
     gov = rec.get("governance") if isinstance(rec.get("governance"), dict) else {}
     text = rec.get("d15_output")
@@ -377,7 +394,7 @@ def norm_broadcast(rec: dict) -> dict:
         "approval_rate": gov.get("approval_rate", rec.get("approval_rate")),
         "body_cycle": cycle,
         "body_cycle_form": form,
-        "text_excerpt": " ".join(text.split())[:160] if text else "",
+        "text_excerpt": _truncate_word_boundary(text, 160) if text else "",
     }
 
 

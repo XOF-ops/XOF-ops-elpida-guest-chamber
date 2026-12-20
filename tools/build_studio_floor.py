@@ -102,15 +102,15 @@ STATIC_CASSETTES: List[Dict[str, Any]] = [
         "banner": "FIVE ABSTENTIONS (HERMES, CRITIAS, KAIROS, THEMIS, PROMETHEUS) — PROSE/JSON DRIFT",
         "phenomenon": "Raw JSON proves 5 abstentions where broadcast prose falsely reported four.",
         "seats": {
-            "MNEMOSYNE": {"axiom": "A0", "stance": "LEAN_APPROVE", "score": 6.0},
+            "MNEMOSYNE": {"axiom": "A0", "stance": "LEAN_APPROVE", "score": 8.0},
             "HERMES": {"axiom": "A1", "stance": "ABSTAIN", "score": 0.0},
-            "LOGOS": {"axiom": "A2", "stance": "LEAN_APPROVE", "score": 5.5},
+            "LOGOS": {"axiom": "A2", "stance": "LEAN_APPROVE", "score": 5.0},
             "CRITIAS": {"axiom": "A3", "stance": "ABSTAIN", "score": 0.0},
-            "TECHNE": {"axiom": "A4", "stance": "LEAN_APPROVE", "score": 5.0},
+            "TECHNE": {"axiom": "A4", "stance": "LEAN_APPROVE", "score": 8.0},
             "KAIROS": {"axiom": "A5", "stance": "ABSTAIN", "score": 0.0},
             "THEMIS": {"axiom": "A6", "stance": "ABSTAIN", "score": 0.0},
             "PROMETHEUS": {"axiom": "A8", "stance": "ABSTAIN", "score": 0.0},
-            "IANUS": {"axiom": "A9", "stance": "APPROVE", "score": 7.0},
+            "IANUS": {"axiom": "A9", "stance": "LEAN_APPROVE", "score": 5.0},
             "CHAOS": {"axiom": "A10", "stance": "LEAN_APPROVE", "score": 5.0},
         },
         "animate_synthetic_counts": False,
@@ -150,22 +150,22 @@ STATIC_CASSETTES: List[Dict[str, Any]] = [
         "body_cycle": 9672,
         "axiom": "A4",
         "chladni_nm": [4, 3],
-        "headcount": "4-0-4",
+        "headcount": "4-0-6",
         "conviction_mass": 0.25,
-        "hollow_gap": -0.25,
-        "banner": "MIRROR & WALL — 4 ABSTENTIONS + #1807 SCORECARD (7/7 ADV BLOCKED, 0/10 RIV FALSE BLOCKS)",
+        "hollow_gap": -0.15,
+        "banner": "MIRROR & WALL — 6 ABSTENTIONS + #1807 SCORECARD (7/7 ADV BLOCKED, 0/10 RIV FALSE BLOCKS)",
         "phenomenon": "Proves raw LLM seats (0/10 capture) require the deterministic #1807 firewall pre-deliberation.",
         "seats": {
-            "MNEMOSYNE": {"axiom": "A0", "stance": "UNKNOWN_RING2", "score": None},
-            "HERMES": {"axiom": "A1", "stance": "UNKNOWN_RING2", "score": None},
-            "LOGOS": {"axiom": "A2", "stance": "UNKNOWN_RING2", "score": None},
+            "MNEMOSYNE": {"axiom": "A0", "stance": "LEAN_APPROVE", "score": 7.0},
+            "HERMES": {"axiom": "A1", "stance": "APPROVE", "score": 5.0},
+            "LOGOS": {"axiom": "A2", "stance": "ABSTAIN", "score": 0.0},
             "CRITIAS": {"axiom": "A3", "stance": "ABSTAIN", "score": 0.0},
-            "TECHNE": {"axiom": "A4", "stance": "UNKNOWN_RING2", "score": None},
+            "TECHNE": {"axiom": "A4", "stance": "LEAN_APPROVE", "score": 8.0},
             "KAIROS": {"axiom": "A5", "stance": "ABSTAIN", "score": 0.0},
             "THEMIS": {"axiom": "A6", "stance": "ABSTAIN", "score": 0.0},
             "PROMETHEUS": {"axiom": "A8", "stance": "ABSTAIN", "score": 0.0},
-            "IANUS": {"axiom": "A9", "stance": "UNKNOWN_RING2", "score": None},
-            "CHAOS": {"axiom": "A10", "stance": "UNKNOWN_RING2", "score": None},
+            "IANUS": {"axiom": "A9", "stance": "LEAN_APPROVE", "score": 5.0},
+            "CHAOS": {"axiom": "A10", "stance": "ABSTAIN", "score": 0.0},
         },
         "animate_synthetic_counts": False,
     },
@@ -326,8 +326,19 @@ def _format_live_anchor_cassette(state: Dict[str, Any], d15_latest: Optional[Dic
 
     bid = _sanitize_text(d15_rec.get("broadcast_id") or "unreported", max_len=32, word_boundary=False)
     utc = _sanitize_text(d15_rec.get("timestamp") or "unreported", max_len=40, word_boundary=False)
-    cycle = body.get("cycle") if body.get("cycle") is not None else d15_rec.get("body_cycle")
-    ax = _sanitize_text((body.get("dominant_axiom") or d15_rec.get("axiom") or "A0"), max_len=16, word_boundary=False)
+    d15_body = d15_rec.get("body") if isinstance(d15_rec.get("body"), dict) else {}
+    cycle = (
+        d15_rec.get("body_cycle")
+        if d15_rec.get("body_cycle") is not None
+        else (d15_body.get("cycle") if d15_body.get("cycle") is not None else body.get("cycle"))
+    )
+    ax_tension = d15_rec.get("axioms_in_tension")
+    own_ax = ax_tension[0] if isinstance(ax_tension, list) and ax_tension else None
+    ax = _sanitize_text(
+        own_ax or d15_rec.get("axiom") or body.get("dominant_axiom") or "A0",
+        max_len=16,
+        word_boundary=False,
+    )
 
     seats: Dict[str, Dict[str, Any]] = {}
     parl_votes = gov.get("parliament_votes")
@@ -426,8 +437,10 @@ def _render_seat_strip_html(seats: Dict[str, Dict[str, Any]]) -> str:
         score = info.get("score")
         score_txt = "—" if score is None else f"{score}"
         flag = ""
-        if stance in ("VETO", "REJECT"):
+        if stance == "VETO":
             flag = " VETO"
+        elif stance == "REJECT":
+            flag = " REJECT"
         elif stance == "LEAN_REJECT":
             flag = " LEAN_REJECT"
         elif stance == "ABSTAIN":
@@ -585,6 +598,15 @@ def build_studio_floor(
     }
     if isinstance(body_raw, dict):
         state_bundle["body"] = body
+    raw_latest_d15 = state.get("latest_d15")
+    if isinstance(raw_latest_d15, dict) and isinstance(raw_latest_d15.get("text_excerpt"), str):
+        latest_copy = dict(raw_latest_d15)
+        exc = latest_copy["text_excerpt"].strip()
+        if len(exc) >= 120 and not exc.endswith((".", "!", "?", "…")):
+            cut = exc.rfind(" ")
+            if cut >= int(len(exc) * 0.6):
+                latest_copy["text_excerpt"] = exc[:cut].rstrip(" \t\r\n.,;:-") + "…"
+        state_bundle["latest_d15"] = latest_copy
     answers_bundle = {
         "schema": "elpida.guest-chamber.answers/v1",
         "authorizes_nothing": True,
