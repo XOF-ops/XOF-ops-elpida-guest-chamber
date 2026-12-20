@@ -450,3 +450,73 @@ def test_pr_a4_live_ballots_d15_total_shadow_filter_word_truncation_and_v2_answe
     assert "for=`0` against=`2` abstain=`0`" in v2_receipt
     assert "`MNEMOSYNE [A0]`: `VETO` (score=`-15.0`)" in v2_receipt
     assert "`IANUS [A9 invoked A4]`: `LEAN_REJECT` (score=`-5.0`)" in v2_receipt
+
+
+def test_pr_a5_reject_vs_veto_slots_2_4_5_and_word_boundary_excerpts(tmp_path: Path) -> None:
+    from tools import koina
+
+    # Slot 2 (06b7940b3ec3) & Slot 4 (753b6d981694) match verified raw S3 ballots
+    slot2 = next(c for c in build_studio_floor.STATIC_CASSETTES if c["slot"] == "2")
+    assert slot2["seats"]["IANUS"] == {"axiom": "A9", "stance": "LEAN_APPROVE", "score": 5.0}
+    assert slot2["seats"]["MNEMOSYNE"]["score"] == 8.0
+    assert slot2["seats"]["TECHNE"]["score"] == 8.0
+    assert slot2["seats"]["LOGOS"]["score"] == 5.0
+
+    slot4 = next(c for c in build_studio_floor.STATIC_CASSETTES if c["slot"] == "4")
+    assert slot4["headcount"] == "4-0-6"
+    assert slot4["hollow_gap"] == -0.15
+    assert "6 ABSTENTIONS" in slot4["banner"]
+    assert all(s["stance"] != "UNKNOWN_RING2" for s in slot4["seats"].values())
+    assert slot4["seats"]["HERMES"] == {"axiom": "A1", "stance": "APPROVE", "score": 5.0}
+
+    # 87fe00b2962b regression: REJECT renders " REJECT", NEVER " VETO"
+    seats_html = build_studio_floor._render_seat_strip_html({
+        "IANUS": {"axiom": "A9", "invoked_axiom": "A9", "stance": "REJECT", "score": -7.0},
+        "MNEMOSYNE": {"axiom": "A0", "invoked_axiom": "A0", "stance": "VETO", "score": -15.0},
+        "CHAOS": {"axiom": "A10", "invoked_axiom": "A10", "stance": "LEAN_REJECT", "score": -8.0},
+    })
+    assert "-7.0 REJECT" in seats_html
+    assert "-7.0 VETO" not in seats_html
+    assert "-15.0 VETO" in seats_html
+    assert "-8.0 LEAN_REJECT" in seats_html
+
+    # Slot 5 prefers broadcast's own axioms_in_tension[0] and body_cycle over live body state
+    fx = tmp_path / "fx5"
+    fx.mkdir()
+    state = _sample_state(body_stale=False)
+    state["body"]["cycle"] = 11609
+    state["body"]["dominant_axiom"] = "A8"
+    state["latest_d15"] = {
+        "broadcast_id": "34d7c16c0eff",
+        "text_excerpt": (
+            "Two independent minds converged without speaking: transparency requires provenance "
+            "and explicit renewal clauses across every evolution checkpoint. Humans and AI: stop per"
+        ),
+    }
+    b_own = {
+        "broadcast_id": "34d7c16c0eff",
+        "timestamp": "2026-12-15T16:03:28Z",
+        "body_cycle": 11522,
+        "axioms_in_tension": ["A1"],
+        "governance": {"verdict": "PROCEED", "approval_rate": 0.15, "parliament_votes": _parl_votes_811()},
+    }
+    (fx / "state.json").write_text(json.dumps(state), encoding="utf-8")
+    (fx / "broadcasts.jsonl").write_text(json.dumps(b_own) + "\n", encoding="utf-8")
+    (fx / "answers.jsonl").write_text("", encoding="utf-8")
+    out = tmp_path / "_site_a5"
+    meta = build_studio_floor.build_studio_floor(out_dir=out, fixture_dir=fx)
+    assert meta["index_bytes"] <= 50_000
+    cass5 = json.loads((out / "cassettes.json").read_text(encoding="utf-8"))["cassettes"][4]
+    assert cass5["body_cycle"] == 11522
+    assert cass5["axiom"] == "A1"
+    st_out = json.loads((out / "state.json").read_text(encoding="utf-8"))
+    assert st_out["latest_d15"]["text_excerpt"].endswith("stop…")
+
+    # koina.norm_broadcast uses word-boundary truncation (<= 160 chars)
+    long_rec = {
+        "broadcast_id": "b-long",
+        "d15_output": "Constitutional governance preserves dissent and explicit abstention " * 5,
+    }
+    nb = koina.norm_broadcast(long_rec)
+    assert len(nb["text_excerpt"]) <= 160
+    assert nb["text_excerpt"].endswith("…")
