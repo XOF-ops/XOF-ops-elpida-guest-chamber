@@ -21,6 +21,7 @@ jobs:
       !github.event.issue.pull_request &&
       github.event.issue.state == 'open' &&
       github.event.comment.user.login == 'XOF-ops' &&
+      github.event.comment.author_association == 'OWNER' &&
       contains(github.event.comment.body, '/admit sha256:')
     runs-on: ubuntu-latest
     timeout-minutes: 5
