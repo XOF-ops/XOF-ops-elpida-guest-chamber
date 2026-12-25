@@ -1,8 +1,8 @@
 name: Chamber +AB Admit to S3
 
 on:
-  issues:
-    types: [labeled]
+  issue_comment:
+    types: [created]
 
 permissions: {}
 
@@ -17,7 +17,11 @@ concurrency:
 jobs:
   admit:
     name: Verify +AB latch and append to S3
-    if: github.event.label.name == 'admitted'
+    if: >-
+      !github.event.issue.pull_request &&
+      github.event.issue.state == 'open' &&
+      github.event.comment.user.login == 'XOF-ops' &&
+      contains(github.event.comment.body, '/admit sha256:')
     runs-on: ubuntu-latest
     timeout-minutes: 5
     environment: chamber-admit

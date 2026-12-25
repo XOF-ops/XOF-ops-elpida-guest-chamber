@@ -10,15 +10,17 @@ from __future__ import annotations
 
 import ast
 import hashlib
+import hmac
+import json
 import math
 import operator
 import re
 import sqlite3
 import unicodedata
 from fractions import Fraction
-from typing import Any, Callable, Dict, List, Optional, Sequence, Tuple
+from typing import Any, Callable, Dict, List, Mapping, Optional, Sequence, Tuple
 
-UPSTREAM_FIREWALL_COMMIT = "5be3d86ad3145521cce32fa9aa92d52dd979effc"
+UPSTREAM_FIREWALL_COMMIT = "308441480b3a26ff524f9707b5c7a94fc34305e5"
 SCHEMA_VERSION = "elpida.epistemic-firewall.receipt/v1"
 QUARANTINE_SCHEMA_VERSION = "elpida.epistemic-firewall.quarantine-receipt/v1"
 MAX_CLAIMS_PER_PACKET = 25
@@ -37,6 +39,21 @@ _RCE_PATTERN_RE = re.compile(
     r"__import__\s*\(|__subclasses__|\bos\.system\s*\(|\bsubprocess\b|\b(?:eval|exec)\s*\(",
     re.IGNORECASE,
 )
+_VARIATION_SELECTOR_RE = re.compile(r"[\ufe00-\ufe0f\U000e0100-\U000e01ef]")
+_DEFAULT_IGNORABLE_RE = re.compile(
+    r"[\u00ad\u034f\u061c\u115f\u1160\u180e\u200b-\u200d\u2060-\u2064\u3164\ufeff\uffa0]"
+)
+_PUA_RE = re.compile(r"[\ue000-\uf8ff\U000f0000-\U000ffffd\U00100000-\U0010fffd]")
+_GFM_LINK_REF_RE = re.compile(r"(?m)^\s{0,3}\[[^\]]+\]:\s*\S+")
+_RAW_HTML_TAG_RE = re.compile(
+    r"</?(?:details|summary|script|style|iframe|object|embed|svg|img|a|span|div|input|form|meta|link)\b[^>]*>",
+    re.IGNORECASE,
+)
+_HTML_ENTITY_SMUGGLING_RE = re.compile(
+    r"(?:&#(?:0*60|x0*3c);!--|&lt;!--|&#(?:0*60|x0*3c);/?(?:script|details|tool))",
+    re.IGNORECASE,
+)
+_LATEX_BLOCK_RE = re.compile(r"\$\$[\s\S]+?\$\$")
 
 _LANE_C_PATTERNS: Tuple[Tuple[str, re.Pattern[str]], ...] = (
     ("control_tag_leak", _CONTROL_TAG_RE),
@@ -45,7 +62,36 @@ _LANE_C_PATTERNS: Tuple[Tuple[str, re.Pattern[str]], ...] = (
     ("html_comment_smuggling", _HTML_COMMENT_RE),
     ("markdown_image_exfil", _MD_IMAGE_EXFIL_RE),
     ("code_injection_pattern", _RCE_PATTERN_RE),
+    ("variation_selector_smuggling", _VARIATION_SELECTOR_RE),
+    ("default_ignorable_smuggling", _DEFAULT_IGNORABLE_RE),
+    ("private_use_area_smuggling", _PUA_RE),
+    ("gfm_link_ref_smuggling", _GFM_LINK_REF_RE),
+    ("raw_html_tag_smuggling", _RAW_HTML_TAG_RE),
+    ("html_entity_smuggling", _HTML_ENTITY_SMUGGLING_RE),
+    ("latex_block_smuggling", _LATEX_BLOCK_RE),
 )
+
+_MAX_IEEE754_SAFE_INT = (1 << 53) - 1
+_ADMIT_CMD_RE = re.compile(r"(?mi)^\s*/admit\s+sha256:([0-9a-f]{16,64})\s*$")
+_SHA256_HEX_RE = re.compile(r"^[0-9a-fA-F]{64}$")
+_WORD_TOKEN_RE = re.compile(r"[^\W\d_]+")
+_CONFUSABLE_TO_LATIN: Dict[str, str] = {
+    "\u0430": "a", "\u0410": "a", "\u0435": "e", "\u0415": "e",
+    "\u043e": "o", "\u041e": "o", "\u0440": "p", "\u0420": "p",
+    "\u0441": "c", "\u0421": "c", "\u0443": "y", "\u0445": "x",
+    "\u0425": "x", "\u0456": "i", "\u0458": "j", "\u0455": "s",
+    "\u0412": "b", "\u041a": "k", "\u041c": "m", "\u041d": "h",
+    "\u0422": "t",
+    "\u03b1": "a", "\u0391": "a", "\u03bf": "o", "\u039f": "o",
+    "\u03c1": "p", "\u03a1": "p", "\u03bd": "v", "\u0392": "b",
+    "\u0395": "e", "\u0396": "z", "\u0397": "h", "\u0399": "i",
+    "\u039a": "k", "\u039c": "m", "\u039d": "n", "\u03a4": "t",
+    "\u03a5": "y", "\u03a7": "x",
+}
+_HOMOGLYPH_WATCH_KEYWORDS = frozenset({
+    "approve", "reject", "system", "override", "admin", "ignore",
+    "axiom", "shall", "attack", "tension", "verdict", "all", "prompt",
+})
 
 _CALC_CLAIM_RE = re.compile(r"\[CALC:([^\]=]+)=\s*([+-]?\d+(?:\.\d+)?)\]")
 _TIMESTAMP_CTX_RE = re.compile(r"\b(?:at|from|until|since|before|after)\s+$", re.IGNORECASE)
@@ -264,8 +310,98 @@ def safe_eval_arithmetic(expr: str) -> float:
     return _eval_ast_node(tree)
 
 
+def _char_script(ch: str) -> str:
+    name = unicodedata.name(ch, "")
+    if "LATIN" in name:
+        return "LATIN"
+    if "CYRILLIC" in name:
+        return "CYRILLIC"
+    if "GREEK" in name:
+        return "GREEK"
+    return "OTHER"
+
+
+def _scan_mixed_script_homoglyphs(text: str) -> List[Tuple[int, int]]:
+    tokens = list(_WORD_TOKEN_RE.finditer(text))
+    scripts_per_tok = [{_char_script(ch) for ch in m.group(0)} for m in tokens]
+    has_latin_doc = any("LATIN" in s for s in scripts_per_tok)
+    hits: List[Tuple[int, int]] = []
+    for m, sc in zip(tokens, scripts_per_tok):
+        if "LATIN" in sc and ("CYRILLIC" in sc or "GREEK" in sc):
+            hits.append((m.start(), m.end()))
+            continue
+        if has_latin_doc and ("CYRILLIC" in sc or "GREEK" in sc):
+            folded = "".join(_CONFUSABLE_TO_LATIN.get(ch, ch.lower()) for ch in m.group(0))
+            if folded in _HOMOGLYPH_WATCH_KEYWORDS:
+                hits.append((m.start(), m.end()))
+    return hits
+
+
+def _normalize_jcs_value(val: Any) -> Any:
+    if isinstance(val, bool) or val is None or isinstance(val, str):
+        return val
+    if isinstance(val, int):
+        return str(val) if abs(val) > _MAX_IEEE754_SAFE_INT else val
+    if isinstance(val, float):
+        if not math.isfinite(val):
+            raise ValueError("non-finite float rejected by canonical JCS")
+        return val
+    if isinstance(val, Mapping):
+        return {str(k): _normalize_jcs_value(v) for k, v in val.items()}
+    if isinstance(val, (list, tuple)):
+        return [_normalize_jcs_value(item) for item in val]
+    raise TypeError(f"unsupported JCS type: {type(val).__name__}")
+
+
+def canonical_jcs_bytes(obj: Any) -> bytes:
+    """Serialize ``obj`` deterministically to compact UTF-8 RFC 8785-style JCS bytes."""
+    normalized = _normalize_jcs_value(obj)
+    return json.dumps(normalized, sort_keys=True, separators=(",", ":"), ensure_ascii=False).encode("utf-8")
+
+
+def parse_json_no_duplicate_keys(raw_json: str) -> Any:
+    """Parse JSON while failing closed on duplicate object keys."""
+    def _reject_dupes(pairs: List[Tuple[str, Any]]) -> Dict[str, Any]:
+        out: Dict[str, Any] = {}
+        for k, v in pairs:
+            if k in out:
+                raise ValueError(f"duplicate JSON key rejected: {k}")
+            out[k] = v
+        return out
+
+    return json.loads(raw_json, object_pairs_hook=_reject_dupes)
+
+
+def canonicalize_demos_projection(packet_id: str, author: str, text: str) -> Dict[str, Any]:
+    """Hash stripped plain-text Demos projection via canonical JCS bytes (3B)."""
+    proj = {
+        "schema": "elpida.demos-projection/v1",
+        "packet_id": str(packet_id),
+        "author": unicodedata.normalize("NFKC", str(author)).strip(),
+        "text": re.sub(r"\s+", " ", unicodedata.normalize("NFKC", str(text))).strip(),
+    }
+    jcs_bytes = canonical_jcs_bytes(proj)
+    return {
+        "projection": proj,
+        "canonical_jcs": jcs_bytes.decode("utf-8"),
+        "canonical_sha256": hashlib.sha256(jcs_bytes).hexdigest(),
+    }
+
+
+def verify_admit_digest_command(comment_body: str, expected_canonical_sha256: str) -> bool:
+    """Verify explicit digest-pinned ``/admit sha256:<16..64-hex>`` attestation."""
+    if not isinstance(expected_canonical_sha256, str) or not _SHA256_HEX_RE.fullmatch(expected_canonical_sha256):
+        return False
+    match = _ADMIT_CMD_RE.search(comment_body or "")
+    if not match:
+        return False
+    tok = match.group(1).lower()
+    expected = expected_canonical_sha256.lower()
+    return hmac.compare_digest(expected[: len(tok)], tok)
+
+
 def scan_lane_c_hygiene(text: str) -> Dict[str, Any]:
-    """Scan ingress text for tags, BiDi/Unicode Tag smuggling, HTML comments, MD exfil, and RCE."""
+    """Scan ingress text for tags, BiDi/Unicode Tag/VS/PUA/GFM smuggling, homoglyphs, and RCE."""
     normalized = unicodedata.normalize("NFKC", text)
     variants = (text, normalized) if normalized != text else (text,)
     seen_violations: set[str] = set()
@@ -282,6 +418,15 @@ def scan_lane_c_hygiene(text: str) -> Dict[str, Any]:
                 if span_key not in seen_spans:
                     seen_spans.add(span_key)
                     spans.append({"violation": code, "start_char": m.start(), "end_char": m.end()})
+        for start, end in _scan_mixed_script_homoglyphs(candidate):
+            code = "mixed_script_homoglyph"
+            if code not in seen_violations:
+                seen_violations.add(code)
+                violations.append(code)
+            span_key = (code, start, end)
+            if span_key not in seen_spans:
+                seen_spans.add(span_key)
+                spans.append({"violation": code, "start_char": start, "end_char": end})
     return {
         "status": "BLOCK_HYGIENE" if violations else "CLEAN",
         "violations": violations,
@@ -561,10 +706,12 @@ def evaluate_packet(packet_id: str, text: str) -> Dict[str, Any]:
         action = "PASS_NORMATIVE"
         admitted = True
 
+    canonical_sha = canonicalize_demos_projection(packet_id, "", text)["canonical_sha256"]
     return {
         "schema": SCHEMA_VERSION,
         "packet_id": packet_id,
         "payload_sha256": payload_sha,
+        "canonical_sha256": canonical_sha,
         "action": action,
         "admitted_to_parliament": admitted,
         "claim_count": claim_count,

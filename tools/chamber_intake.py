@@ -27,10 +27,20 @@ from urllib.error import HTTPError
 from urllib.request import Request, urlopen
 
 try:
-    from tools.epistemic_firewall import UPSTREAM_FIREWALL_COMMIT, evaluate_packet
+    from tools.epistemic_firewall import (
+        UPSTREAM_FIREWALL_COMMIT,
+        evaluate_packet,
+        parse_json_no_duplicate_keys,
+        verify_admit_digest_command,
+    )
 except ImportError:  # pragma: no cover - direct script execution from tools/
     sys.path.insert(0, str(Path(__file__).resolve().parent))
-    from epistemic_firewall import UPSTREAM_FIREWALL_COMMIT, evaluate_packet
+    from epistemic_firewall import (
+        UPSTREAM_FIREWALL_COMMIT,
+        evaluate_packet,
+        parse_json_no_duplicate_keys,
+        verify_admit_digest_command,
+    )
 
 RECEIPT_MARKER = "[ELPIDA-CHAMBER-RECEIPT v1]"
 RECEIPT_SCHEMA = "elpida.chamber.intake-receipt/v1"
@@ -194,7 +204,7 @@ def format_zero_echo_receipt(
         "authorizes_nothing": True,
     }
     status_line = (
-        "PASS (#1807 Firewall) — firewall_eligible=true; awaiting Architect `+AB` (`admitted` label) before S3 enqueue."
+        f"PASS (#1807 Firewall) — firewall_eligible=true; awaiting Architect `+AB` comment `/admit sha256:{canonical_sha256[:16]}` before S3 enqueue."
         if firewall_eligible
         else "QUARANTINE_BLOCK (#1807 Firewall) — fail-closed; edit Issue and resolve flagged rule codes to re-grade."
     )
@@ -218,8 +228,8 @@ def parse_newest_trusted_receipt(comments: Sequence[Dict[str, Any]]) -> Optional
         if not match:
             continue
         try:
-            parsed = json.loads(match.group(1))
-        except json.JSONDecodeError:
+            parsed = parse_json_no_duplicate_keys(match.group(1))
+        except (json.JSONDecodeError, ValueError):
             continue
         if isinstance(parsed, dict) and parsed.get("schema") == RECEIPT_SCHEMA:
             return parsed
@@ -315,6 +325,30 @@ def _extract_question_text(title: str, body: str) -> str:
     return combined[:MAX_QUESTION_CHARS]
 
 
+def _resolve_live_admit_comment_body(
+    comments: Sequence[Dict[str, Any]],
+    *,
+    allowed_actor: str,
+    admit_comment_id: Optional[int],
+    admit_comment_body: Optional[str],
+) -> Optional[str]:
+    """Resolve the live Architect ``/admit sha256:<hex>`` comment body from fetched comments."""
+    if admit_comment_id is not None:
+        for comment in comments:
+            login = ((comment.get("user") or {}).get("login") or "").strip()
+            if comment.get("id") == admit_comment_id and login == allowed_actor:
+                return str(comment.get("body") or "")
+        return None
+    if admit_comment_body is not None:
+        return str(admit_comment_body)
+    for comment in reversed(list(comments)):
+        login = ((comment.get("user") or {}).get("login") or "").strip()
+        body = str(comment.get("body") or "")
+        if login == allowed_actor and "/admit" in body.lower():
+            return body
+    return None
+
+
 def verify_and_admit_to_s3(
     *,
     issue_number: int,
@@ -325,19 +359,21 @@ def verify_and_admit_to_s3(
     rival_act: str = "0",
     rate_cap_seconds: int = DEFAULT_RATE_CAP_SECONDS,
     now_utc: Optional[datetime] = None,
+    admit_comment_body: Optional[str] = None,
+    admit_comment_id: Optional[int] = None,
 ) -> Dict[str, Any]:
-    """Privileged WF-B (+AB Latch): enforce all 6 fail-closed security checks before S3 CAS append."""
+    """Privileged WF-B (+AB Latch): enforce digest-pinned 3B fail-closed checks before S3 CAS append."""
     now = now_utc or datetime.now(timezone.utc)
     issue = gh.get_issue(issue_number)
     current_labels = {str(lbl.get("name", "")) for lbl in (issue.get("labels") or [])}
 
-    # Verify live issue remains open and still carries `admitted` after queue/gate wait
+    # Verify live issue is not a PR and remains open after queue/gate wait
+    if issue.get("pull_request") is not None:
+        _strip_admitted_fail_closed(gh, issue_number, current_labels, "pull_request_not_supported")
+        return {"admitted": False, "reason": "pull_request_not_supported"}
     if str(issue.get("state") or "open").lower() != "open":
         _strip_admitted_fail_closed(gh, issue_number, current_labels, "issue_not_open")
         return {"admitted": False, "reason": "issue_not_open"}
-    if "admitted" not in current_labels:
-        _strip_admitted_fail_closed(gh, issue_number, current_labels, "admitted_label_missing")
-        return {"admitted": False, "reason": "admitted_label_missing"}
 
     # (a) Strict XOF-ops + admin permission check
     if actor != allowed_actor or gh.get_collaborator_permission(actor) != "admin":
@@ -349,6 +385,21 @@ def verify_and_admit_to_s3(
     fresh_body = str(issue.get("body") or "")
     canonical_sha = compute_canonical_sha256(issue_number, fresh_title, fresh_body)
     comments = gh.list_issue_comments(issue_number)
+
+    # (b2) 3B digest-pinned `/admit sha256:<16..64-hex>` check (bare label is no longer authority)
+    live_admit_body = _resolve_live_admit_comment_body(
+        comments,
+        allowed_actor=allowed_actor,
+        admit_comment_id=admit_comment_id,
+        admit_comment_body=admit_comment_body,
+    )
+    if not live_admit_body or not verify_admit_digest_command(live_admit_body, canonical_sha):
+        _strip_admitted_fail_closed(gh, issue_number, current_labels, "admit_digest_mismatch_or_missing")
+        return {
+            "admitted": False,
+            "reason": "admit_digest_mismatch_or_missing",
+            "canonical_sha256": canonical_sha,
+        }
 
     # (c) Newest trusted github-actions[bot] receipt canonical_sha256 & firewall_sha verification
     receipt = parse_newest_trusted_receipt(comments)
@@ -459,6 +510,7 @@ def verify_and_admit_to_s3(
                 "entry_id": entry_id,
                 "canonical_sha256": canonical_sha,
                 "firewall_sha": UPSTREAM_FIREWALL_COMMIT,
+                "admit_protocol": "3B_digest_pinned_command",
                 "etag": new_etag,
                 "authorizes_nothing": True,
             },
@@ -596,7 +648,13 @@ def main(argv: Optional[Sequence[str]] = None) -> int:  # pragma: no cover
         print(json.dumps(res, sort_keys=True))
         return 0
 
-    actor = os.environ.get("GITHUB_ACTOR") or str((event.get("sender") or {}).get("login") or "")
+    comment = event.get("comment") or {}
+    actor = str(
+        (comment.get("user") or {}).get("login")
+        or os.environ.get("GITHUB_ACTOR")
+        or (event.get("sender") or {}).get("login")
+        or ""
+    )
     s3 = Boto3S3QuestionsAdapter()
     res = verify_and_admit_to_s3(
         issue_number=issue_number,
@@ -604,6 +662,8 @@ def main(argv: Optional[Sequence[str]] = None) -> int:  # pragma: no cover
         gh=gh,
         s3=s3,
         rival_act=os.environ.get("ELPIDA_D13_RIVAL_ACT", "0"),
+        admit_comment_body=comment.get("body"),
+        admit_comment_id=comment.get("id"),
     )
     print(json.dumps(res, sort_keys=True))
     return 0 if res.get("admitted") or res.get("reason") == "duplicate_issue_digest" else 1

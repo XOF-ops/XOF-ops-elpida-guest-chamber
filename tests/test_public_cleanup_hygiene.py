@@ -84,3 +84,20 @@ def test_tools_tests_workflow_covers_both_suites() -> None:
     wf = (ROOT / ".github" / "workflows" / "tools-tests.yml").read_text(encoding="utf-8")
     assert "pytest tests/ tools/tests/ -q" in wf
     assert "contents: read" in wf
+    assert "persist-credentials: false" in wf
+    assert 'FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: "true"' in wf
+
+
+def test_admit_workflow_uses_digest_pinned_comment_and_checkout_hardening() -> None:
+    wf_dir = ROOT / ".github" / "workflows"
+    admit = (wf_dir / "chamber-admit-to-s3.yml").read_text(encoding="utf-8")
+    assert "issue_comment:" in admit
+    assert "contains(github.event.comment.body, '/admit sha256:')" in admit
+    assert "github.event.label.name == 'admitted'" not in admit
+
+    for wf_path in sorted(wf_dir.glob("*.yml")):
+        if wf_path.name == "diplomat.yml":
+            continue
+        text = wf_path.read_text(encoding="utf-8")
+        if "actions/checkout@" in text:
+            assert "persist-credentials: false" in text, wf_path.name

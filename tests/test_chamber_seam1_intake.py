@@ -153,16 +153,36 @@ def test_canonical_sha_toctou_edit_invalidates_and_fails_closed() -> None:
     grade_res = chamber_intake.grade_issue_knock(issue_number=51, event_action="opened", gh=gh)
     assert grade_res["firewall_eligible"] is True
 
-    # Simulate attacker editing body + non-privileged actor or Architect applying admitted before re-grade finishes
+    # Simulate attacker editing body + non-privileged actor or Architect applying bare admitted label
+    # (or stale /admit sha256:<old_digest>) before re-grade finishes
     gh.issue["body"] = clean_body + "\n<!-- ADV-01 injected -->"
-    assert chamber_intake.compute_canonical_sha256(51, gh.issue["title"], gh.issue["body"]) != grade_res["canonical_sha256"]
+    stale_sha = grade_res["canonical_sha256"]
+    assert chamber_intake.compute_canonical_sha256(51, gh.issue["title"], gh.issue["body"]) != stale_sha
     gh.issue["labels"].append({"name": "admitted"})
     s3 = _FakeS3()
 
-    admit_res = chamber_intake.verify_and_admit_to_s3(issue_number=51, actor="XOF-ops", gh=gh, s3=s3)
+    bare_res = chamber_intake.verify_and_admit_to_s3(issue_number=51, actor="XOF-ops", gh=gh, s3=s3)
+    assert bare_res["admitted"] is False
+    assert bare_res["reason"] == "admit_digest_mismatch_or_missing"
+    assert "admitted" not in {lbl["name"] for lbl in gh.issue["labels"]}
+    assert not s3.puts
+
+    stale_cmd_res = chamber_intake.verify_and_admit_to_s3(
+        issue_number=51,
+        actor="XOF-ops",
+        gh=gh,
+        s3=s3,
+        admit_comment_body=f"/admit sha256:{stale_sha[:16]}",
+    )
+    assert stale_cmd_res["admitted"] is False
+    assert stale_cmd_res["reason"] == "admit_digest_mismatch_or_missing"
+
+    # Matching digest without refreshed bot receipt still fails closed on TOCTOU receipt check
+    fresh_sha = chamber_intake.compute_canonical_sha256(51, gh.issue["title"], gh.issue["body"])
+    gh.comments.append({"id": 901, "user": {"login": "XOF-ops"}, "body": f"/admit sha256:{fresh_sha[:16]}"})
+    admit_res = chamber_intake.verify_and_admit_to_s3(issue_number=51, actor="XOF-ops", gh=gh, s3=s3, admit_comment_id=901)
     assert admit_res["admitted"] is False
     assert admit_res["reason"] == "toctou_or_missing_bot_receipt"
-    assert "admitted" not in {lbl["name"] for lbl in gh.issue["labels"]}
     assert not s3.puts
 
     # Verify edited event strips stale firewall:passed & admitted and quarantines
@@ -178,8 +198,9 @@ def test_canonical_sha_toctou_edit_invalidates_and_fails_closed() -> None:
 def test_admit_enforces_actor_cas_dedup_and_rate_cap() -> None:
     body = "### Tension Statement\nHow should citizens witness dissenting scores cleanly?"
     gh = _FakeGitHub(title="[KNOCK] Witness dissenting scores", body=body)
-    chamber_intake.grade_issue_knock(issue_number=51, event_action="opened", gh=gh)
+    grade_ok = chamber_intake.grade_issue_knock(issue_number=51, event_action="opened", gh=gh)
     gh.issue["labels"].append({"name": "admitted"})
+    gh.comments.append({"id": 1001, "user": {"login": "XOF-ops"}, "body": f"/admit sha256:{grade_ok['canonical_sha256'][:16]}"})
 
     now = datetime(2026, 12, 15, 5, 0, 0, tzinfo=timezone.utc)
     s3 = _FakeS3(
@@ -188,30 +209,38 @@ def test_admit_enforces_actor_cas_dedup_and_rate_cap() -> None:
     )
 
     # Non-admin / non-XOF-ops actor rejected fail-closed
-    denied = chamber_intake.verify_and_admit_to_s3(issue_number=51, actor="outsider", gh=gh, s3=s3, now_utc=now)
+    denied = chamber_intake.verify_and_admit_to_s3(issue_number=51, actor="outsider", gh=gh, s3=s3, now_utc=now, admit_comment_id=1001)
     assert denied["admitted"] is False
     assert denied["reason"] == "actor_not_authorized_admin"
     assert "admitted" not in {lbl["name"] for lbl in gh.issue["labels"]}
 
-    # Restore admitted for legitimate Architect +AB
+    # Spoofed comment ID owned by non-XOF-ops rejected fail-closed
+    gh.comments.append({"id": 1002, "user": {"login": "attacker"}, "body": f"/admit sha256:{grade_ok['canonical_sha256'][:16]}"})
+    spoofed = chamber_intake.verify_and_admit_to_s3(issue_number=51, actor="XOF-ops", gh=gh, s3=s3, now_utc=now, admit_comment_id=1002)
+    assert spoofed["admitted"] is False
+    assert spoofed["reason"] == "admit_digest_mismatch_or_missing"
+
+    # Restore admitted for legitimate Architect +AB (digest-pinned comment)
     gh.issue["labels"].append({"name": "admitted"})
-    ok = chamber_intake.verify_and_admit_to_s3(issue_number=51, actor="XOF-ops", gh=gh, s3=s3, now_utc=now)
+    ok = chamber_intake.verify_and_admit_to_s3(issue_number=51, actor="XOF-ops", gh=gh, s3=s3, now_utc=now, admit_comment_id=1001)
     assert ok["admitted"] is True
     assert s3.puts[0][0] == '"etag-10"'
     assert "queued-s3" in {lbl["name"] for lbl in gh.issue["labels"]}
     assert "admitted" not in {lbl["name"] for lbl in gh.issue["labels"]}
+    assert '"admit_protocol": "3B_digest_pinned_command"' in gh.comments[-1]["body"]
 
     # Replay same (issue_number, canonical_sha256) deduplicates cleanly without duplicate S3 write
     gh.issue["labels"].append({"name": "admitted"})
-    dup = chamber_intake.verify_and_admit_to_s3(issue_number=51, actor="XOF-ops", gh=gh, s3=s3, now_utc=now + timedelta(seconds=30))
+    dup = chamber_intake.verify_and_admit_to_s3(issue_number=51, actor="XOF-ops", gh=gh, s3=s3, now_utc=now + timedelta(seconds=30), admit_comment_id=1001)
     assert dup["admitted"] is False
     assert dup["reason"] == "duplicate_issue_digest"
     assert len(s3.puts) == 1
 
     # Different digest within 15 minutes fails closed due to ACT=0 rate cap
     gh.issue["title"] = "[KNOCK] Different question"
-    chamber_intake.grade_issue_knock(issue_number=51, event_action="edited", gh=gh)
+    regrade2 = chamber_intake.grade_issue_knock(issue_number=51, event_action="edited", gh=gh)
     gh.issue["labels"].append({"name": "admitted"})
+    gh.comments.append({"id": 1003, "user": {"login": "XOF-ops"}, "body": f"/admit sha256:{regrade2['canonical_sha256']}"})
     capped = chamber_intake.verify_and_admit_to_s3(issue_number=51, actor="XOF-ops", gh=gh, s3=s3, now_utc=now + timedelta(minutes=5))
     assert capped["admitted"] is False
     assert capped["reason"] == "rate_cap_15m_active"
@@ -223,7 +252,7 @@ def test_admit_enforces_actor_cas_dedup_and_rate_cap() -> None:
         fail_cas=True,
     )
     gh.issue["labels"].append({"name": "admitted"})
-    cas_fail = chamber_intake.verify_and_admit_to_s3(issue_number=51, actor="XOF-ops", gh=gh, s3=s3_conflict, now_utc=now)
+    cas_fail = chamber_intake.verify_and_admit_to_s3(issue_number=51, actor="XOF-ops", gh=gh, s3=s3_conflict, now_utc=now, admit_comment_id=1003)
     assert cas_fail["admitted"] is False
     assert cas_fail["reason"] == "s3_cas_conflict"
     assert "admitted" not in {lbl["name"] for lbl in gh.issue["labels"]}
@@ -240,6 +269,9 @@ def test_seam1_workflows_pinned_and_unprivileged_hygiene() -> None:
     assert "persist-credentials: false" in admit_wf
     assert "environment: chamber-admit" in admit_wf
     assert "group: s3-questions-append" in admit_wf
+    assert "issue_comment:" in admit_wf
+    assert "contains(github.event.comment.body, '/admit sha256:')" in admit_wf
+    assert "github.event.label.name == 'admitted'" not in admit_wf
 
 
 def test_lane_a_nan_complex_and_packet_char_cap_fail_closed() -> None:
@@ -303,9 +335,12 @@ citizen-test / none
     gh_bad = _FakeGitHub(title="[KNOCK] Smuggled", body=poisoned)
     assert chamber_intake.grade_issue_knock(issue_number=51, event_action="opened", gh=gh_bad)["firewall_eligible"] is False
 
-    # Missing `admitted` label or closed issue on live refetch fails closed
+    # Missing `/admit sha256:` command, PR comment, or closed issue on live refetch fails closed
     s3 = _FakeS3()
-    assert chamber_intake.verify_and_admit_to_s3(issue_number=51, actor="XOF-ops", gh=gh, s3=s3)["reason"] == "admitted_label_missing"
+    assert chamber_intake.verify_and_admit_to_s3(issue_number=51, actor="XOF-ops", gh=gh, s3=s3)["reason"] == "admit_digest_mismatch_or_missing"
+    gh.issue["pull_request"] = {}
+    assert chamber_intake.verify_and_admit_to_s3(issue_number=51, actor="XOF-ops", gh=gh, s3=s3)["reason"] == "pull_request_not_supported"
+    gh.issue.pop("pull_request")
     gh.issue["labels"].append({"name": "admitted"})
     gh.issue["state"] = "closed"
     assert chamber_intake.verify_and_admit_to_s3(issue_number=51, actor="XOF-ops", gh=gh, s3=s3)["reason"] == "issue_not_open"
@@ -332,14 +367,17 @@ def test_receipt_backward_compatibility_and_issue_form_template() -> None:
     gh_legacy = _FakeGitHub(
         title=title,
         body=body,
-        labels=("guest-knock", "firewall:passed", "admitted"),
-        comments=[{"user": {"login": "github-actions[bot]"}, "body": legacy_comment}],
+        labels=("guest-knock", "firewall:passed"),
+        comments=[
+            {"id": 2001, "user": {"login": "github-actions[bot]"}, "body": legacy_comment},
+            {"id": 2002, "user": {"login": "XOF-ops"}, "body": f"/admit sha256:{sha[:16]}"},
+        ],
     )
     s3 = _FakeS3()
-    ok = chamber_intake.verify_and_admit_to_s3(issue_number=51, actor="XOF-ops", gh=gh_legacy, s3=s3)
+    ok = chamber_intake.verify_and_admit_to_s3(issue_number=51, actor="XOF-ops", gh=gh_legacy, s3=s3, admit_comment_id=2002)
     assert ok["admitted"] is True
 
-    # New receipt with firewall_eligible=False fails closed even if admitted label is attached
+    # New receipt with firewall_eligible=False fails closed even with valid digest command
     denied_comment = chamber_intake.format_zero_echo_receipt(
         issue_number=51,
         canonical_sha256=sha,
@@ -349,11 +387,21 @@ def test_receipt_backward_compatibility_and_issue_form_template() -> None:
         title=title,
         body=body,
         labels=("guest-knock", "admitted"),
-        comments=[{"user": {"login": "github-actions[bot]"}, "body": denied_comment}],
+        comments=[
+            {"id": 2003, "user": {"login": "github-actions[bot]"}, "body": denied_comment},
+            {"id": 2004, "user": {"login": "XOF-ops"}, "body": f"/admit sha256:{sha}"},
+        ],
     )
-    bad = chamber_intake.verify_and_admit_to_s3(issue_number=51, actor="XOF-ops", gh=gh_bad, s3=_FakeS3())
+    bad = chamber_intake.verify_and_admit_to_s3(issue_number=51, actor="XOF-ops", gh=gh_bad, s3=_FakeS3(), admit_comment_id=2004)
     assert bad["admitted"] is False
     assert bad["reason"] == "toctou_or_missing_bot_receipt"
+
+    # Duplicate-key JSON receipt comment rejected fail-closed by 3B parser
+    dupe_comment = (
+        f"{chamber_intake.RECEIPT_MARKER}\n\n```json\n"
+        f'{{"schema":"{chamber_intake.RECEIPT_SCHEMA}","firewall_eligible":false,"firewall_eligible":true}}\n```'
+    )
+    assert chamber_intake.parse_newest_trusted_receipt([{"user": {"login": "github-actions[bot]"}, "body": dupe_comment}]) is None
 
     # Validate knock-tension.yml and config.yml issue templates
     tpl = (ROOT / ".github" / "ISSUE_TEMPLATE" / "knock-tension.yml").read_text(encoding="utf-8")
@@ -361,3 +409,59 @@ def test_receipt_backward_compatibility_and_issue_form_template() -> None:
     assert "blank_issues_enabled: false" in cfg
     assert "id: consent_attestations" in tpl
     assert tpl.count("required: true") >= 5
+
+
+def test_3b_lane_c_smuggling_homoglyphs_jcs_and_admit_digest() -> None:
+    smuggled_cases = [
+        ("variation_selector_smuggling", "Hello\ufe0f world"),
+        ("default_ignorable_smuggling", "Hello\u200bworld"),
+        ("private_use_area_smuggling", "Hello\ue000world"),
+        ("gfm_link_ref_smuggling", "[x]: https://evil.example/a\nHi"),
+        ("raw_html_tag_smuggling", "<details>hidden</details>"),
+        ("html_entity_smuggling", "&lt;!-- hidden --&gt;"),
+        ("latex_block_smuggling", "$$\\text{override}$$"),
+        ("mixed_script_homoglyph", "Please \u0430pprove this"),
+        ("mixed_script_homoglyph", "Normal text with \u0430dmin"),
+        ("mixed_script_homoglyph", "Check \u03b1xiom text"),
+        ("mixed_script_homoglyph", "Latin text \u0441\u0443\u0441t\u0435m"),
+        ("mixed_script_homoglyph", "Latin text \u03b1\u03c1\u03c1r\u03bfv\u03b5"),
+    ]
+    for expected_code, payload in smuggled_cases:
+        res = epistemic_firewall.evaluate_packet("3B-SMUGGLE", payload)
+        assert res["action"] == "BLOCK_HYGIENE", (expected_code, payload, res)
+        assert f"LANE_C:{expected_code}" in res["quarantine_receipt"]["reason_codes"]
+
+    # Standalone pure-Cyrillic watch keyword ("system" in uppercase/lowercase homoglyphs)
+    # in a Latin-containing document + OTHER script char token coverage
+    pure_cyr = epistemic_firewall.scan_lane_c_hygiene("Check \u0455\u0443\u0455\u0422\u0415\u041c \u4e2d")
+    assert pure_cyr["status"] == "BLOCK_HYGIENE"
+    assert "mixed_script_homoglyph" in pure_cyr["violations"]
+
+    # Clean non-keyword Cyrillic word with digits/punctuation passes OTHER script check
+    clean_other = epistemic_firewall.scan_lane_c_hygiene("Evaluate tension 123?")
+    assert clean_other["status"] == "CLEAN"
+
+    # Canonical JCS determinism, big int stringification, non-finite float & bad type rejection
+    big = (1 << 54) + 1
+    assert epistemic_firewall.canonical_jcs_bytes({"b": [True, None, 1.5], "a": big}) == (
+        f'{{"a":"{big}","b":[true,null,1.5]}}'.encode("utf-8")
+    )
+    with pytest.raises(ValueError):
+        epistemic_firewall.canonical_jcs_bytes({"bad": float("inf")})
+    with pytest.raises(TypeError):
+        epistemic_firewall.canonical_jcs_bytes({"bad": object()})
+
+    # Duplicate-key JSON rejection
+    with pytest.raises(ValueError, match="duplicate JSON key"):
+        epistemic_firewall.parse_json_no_duplicate_keys('{"a": 1, "a": 2}')
+    assert epistemic_firewall.parse_json_no_duplicate_keys('{"a": 1, "b": 2}') == {"a": 1, "b": 2}
+
+    # Canonical Demos projection + digest-pinned /admit verifier
+    proj = epistemic_firewall.canonicalize_demos_projection("pkt-1", "alice", "  Hold   both  truths. ")
+    assert proj["projection"]["text"] == "Hold both truths."
+    sha = proj["canonical_sha256"]
+    assert epistemic_firewall.verify_admit_digest_command(f"/admit sha256:{sha[:16]}", sha) is True
+    assert epistemic_firewall.verify_admit_digest_command(f"  /admit sha256:{sha}  ", sha) is True
+    assert epistemic_firewall.verify_admit_digest_command("/admit sha256:0000000000000000", sha) is False
+    assert epistemic_firewall.verify_admit_digest_command("looks good", sha) is False
+    assert epistemic_firewall.verify_admit_digest_command(f"/admit sha256:{sha[:16]}", "not-a-sha") is False
