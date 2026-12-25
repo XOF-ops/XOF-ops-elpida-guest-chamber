@@ -271,6 +271,7 @@ def test_seam1_workflows_pinned_and_unprivileged_hygiene() -> None:
     assert "group: s3-questions-append" in admit_wf
     assert "issue_comment:" in admit_wf
     assert "contains(github.event.comment.body, '/admit sha256:')" in admit_wf
+    assert "github.event.comment.author_association == 'OWNER'" in admit_wf
     assert "github.event.label.name == 'admitted'" not in admit_wf
 
 
