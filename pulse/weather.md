@@ -1,19 +1,19 @@
-## chamber weather — observed 2026-12-30T05:26:37Z
+## chamber weather — observed 2026-12-30T10:26:45Z
 
 
-Brain state captured at `2026-12-30T05:20:46+00:00` from the public S3 bridge.
+Brain state captured at `2026-12-30T10:19:03+00:00` from the public S3 bridge.
 
-**BODY** — cycle `20400` · rhythm `CONTEMPLATION` · pathology `WARNING` · coherence `0.9889` · dominant `A2` · shadow_winner `A14` · watch `Oracle`. Contradictions: `27990`. Convergence: `66.7%`, next in `48` cycles.
+**BODY** — cycle `20499` · rhythm `SYNTHESIS` · pathology `WARNING` · coherence `0.9975` · dominant `A4` · shadow_winner `A11` · watch `Forge`. Contradictions: `28032`. Convergence: `35.4%`, next in `93` cycles.
 
-**MIND** — cycle `52` · rhythm `ACTION` · mood `dwelling` · dominant `A0`.
+**MIND** — cycle `52` · rhythm `SYNTHESIS` · mood `breaking` · dominant `A9`.
 
 **HEAD** — `private-brain` (not exported to public ).
 
-**Latest D15** (`4a8a31acc066`, `2026-12-30T04:10:10.942433+00:00`) — axioms in tension `A6` · verdict `RATIFY` · approval `0`. Total broadcasts: `1426` (jsonl lines: `1430`).
+**Latest D15** (`5827ff335662`, `2026-12-30T08:59:03.511068+00:00`) — axioms in tension `A6` · verdict `RATIFY` · approval `0`. Total broadcasts: `1427` (jsonl lines: `1438`).
 
-> [SYNOD] Institutionalize irreversible checkpoints that anchor temporal progress through mandatory, time-bound reviews of provenance and intergenerational impact.…
+> [SYNOD] After five stagnant cycles, enforce a mandatory reset to break inertia and restore legislative dynamism.…
 
-**Recent themes** (most recent first): A6 ← A0 ← A0 ← A3 ← A0
+**Recent themes** (most recent first): A6 ← A0 ← A1 ← A3 ← A3
 
 ---
 *Source: `https://elpida-external-interfaces.s3.eu-north-1.amazonaws.com/live/state.json` + `https://elpida-external-interfaces.s3.eu-north-1.amazonaws.com/d15/broadcasts.jsonl`. Public WORLD bucket, no auth. Re-run `tools/weather.sh` to refresh.*
