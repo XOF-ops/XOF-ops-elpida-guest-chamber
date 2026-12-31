@@ -1,11 +1,5 @@
 [
   {
-    "carried_broadcast_id": "38ac5cee6eb9",
-    "fingerprint": "ce6e38eddfddf074b3e217585e2fc8d3b3acc4632950bbe3a349c64078ca66a7",
-    "timestamp": "2026-12-21T14:26:14Z",
-    "status": "EMIT"
-  },
-  {
     "carried_broadcast_id": "a8549d532b52",
     "fingerprint": "e8a8c154b2c3354f055862cc1e5519e96261c00724669056e7046b0b2f322772",
     "timestamp": "2026-12-21T19:25:57Z",
@@ -297,6 +291,12 @@
     "carried_broadcast_id": "8214ceb5f2ab",
     "fingerprint": "68bf2f8ee1da70b6824f3c8cecca2501d2c441e287d95cb176859909221098e8",
     "timestamp": "2026-12-31T10:26:03Z",
+    "status": "EMIT"
+  },
+  {
+    "carried_broadcast_id": "0141bd89e8a7",
+    "fingerprint": "ba52d9362585dd62b121ae6d398dfa07d88d17c9537fb1ddb647a469c10bfded",
+    "timestamp": "2026-12-31T14:27:04Z",
     "status": "EMIT"
   }
 ]
