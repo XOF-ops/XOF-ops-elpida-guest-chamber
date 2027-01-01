@@ -1,21 +1,21 @@
-## chamber weather — observed 2027-01-01T00:45:28Z
+## chamber weather — observed 2027-01-01T05:28:32Z
 
 
-Brain state captured at `2027-01-01T00:42:15+00:00` from the public S3 bridge.
+Brain state captured at `2027-01-01T05:24:35+00:00` from the public S3 bridge.
 
-**BODY** — cycle `21367` · rhythm `CONTEMPLATION` · pathology `HEALTHY` · coherence `0.9904` · dominant `A8` · shadow_winner `A14` · watch `Sowing`. Contradictions: `28344`. Convergence: `38.2%`, next in `89` cycles.
+**BODY** — cycle `21476` · rhythm `CONTEMPLATION` · pathology `HEALTHY` · coherence `0.9782` · dominant `A0` · shadow_winner `A16` · watch `Oracle`. Contradictions: `28380`. Convergence: `13.9%`, next in `124` cycles.
 
-**MIND** — cycle `52` · rhythm `EMERGENCY` · mood `starved` · dominant `A6`.
+**MIND** — cycle `52` · rhythm `ACTION` · mood `breaking` · dominant `A9`.
 
 **HEAD** — `private-brain` (not exported to public ).
 
-**Latest D15** (`2600c751eb6e`, `2026-12-31T23:44:44.205504+00:00`) — axioms in tension `A9` · verdict `PROCEED` · approval `0.2`. Total broadcasts: `1467` (jsonl lines: `1467`).
+**Latest D15** (`37ed314983d5`, `2027-01-01T04:18:54.786115+00:00`) — axioms in tension `A0` · verdict `PROCEED` · approval `0.4`. Total broadcasts: `1469` (jsonl lines: `1469`).
 
-> **D15 WORLD BROADCAST – CYCLE 21336**
+> **D15 WORLD BROADCAST – CYCLE 21452**
 
-This convergence is not a coincidence: MIND and BODY agreed that *transparency must include provenance*—not just what is true now, but how it became true and what assumptions may erode tomorrow. Th…
+The parliament and the mind have met in unison on Sacred Incompletion, but not to close the gap—only to name it. The tension held open this cycle is **A3↔A9**: the right to consent today cannot b…
 
-**Recent themes** (most recent first): A9 ← A4 ← A0 ← A9 ← A4
+**Recent themes** (most recent first): A0 ← A10 ← A9 ← A4 ← A0
 
 ---
 *Source: `https://elpida-external-interfaces.s3.eu-north-1.amazonaws.com/live/state.json` + `https://elpida-external-interfaces.s3.eu-north-1.amazonaws.com/d15/broadcasts.jsonl`. Public WORLD bucket, no auth. Re-run `tools/weather.sh` to refresh.*
